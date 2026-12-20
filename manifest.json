@@ -1,0 +1,20 @@
+{
+ "name": "海門決戦 設定示唆メモ",
+ "short_name": "海門示唆メモ",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "background_color": "#111118",
+ "theme_color": "#111118",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
