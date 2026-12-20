@@ -1,6 +1,6 @@
 {
- "name": "海門決戦 設定示唆メモ",
- "short_name": "海門示唆メモ",
+ "name": "海門決戦 実戦ナビ",
+ "short_name": "海門実戦ナビ",
  "start_url": "./index.html",
  "display": "standalone",
  "background_color": "#f8f8fa",
