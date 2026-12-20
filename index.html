@@ -17,11 +17,11 @@ header{padding:calc(12px + env(safe-area-inset-top)) 14px 6px}h1{font-size:18px;
 .set .bar{height:5px;margin:3px 6px 0;border-radius:3px;background:#3a4a5a;overflow:hidden}.set .bar i{display:block;height:100%;background:#ffd166;width:0;transition:.3s}
 .set.out{background:#1b1b22;color:#555}.set.out b{text-decoration:line-through}.set.out .bar{visibility:hidden}
 .set.top{outline:2px solid #ffd166}
-#range{font-weight:bold;margin:6px 0 2px;font-size:15px}#tilt{font-size:12px;color:#ccd;min-height:1em}
+#warn{margin:6px 0 0;padding:5px 8px;border-radius:7px;background:#5a2a2a;color:#ffd6d6;font-size:12px}#warn[hidden]{display:none}#range{font-weight:bold;margin:6px 0 2px;font-size:15px}#tilt{font-size:12px;color:#ccd;min-height:1em}
 .ctl{display:flex;gap:8px;margin-top:6px}.ctl button{flex:1;padding:9px;border-radius:9px;border:1px solid #555;background:#262636;color:#eee;font-size:14px}
 .ctl .rst{border-color:#a44;color:#f99}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;-webkit-overflow-scrolling:touch}nav a{flex:none;color:#cde;background:#22263a;border-radius:14px;padding:5px 10px;font-size:12px;text-decoration:none}
-section{padding:6px 12px 4px}h2{font-size:16px;margin:12px 0 2px;border-left:4px solid #ffd166;padding-left:8px}.when{margin:0 0 8px;color:#99a;font-size:12px}
+section{padding:6px 12px 4px}section[id^="c-"]{scroll-margin-top:calc(var(--sumh,0px) + 8px)}h2{font-size:16px;margin:12px 0 2px;border-left:4px solid #ffd166;padding-left:8px}.when{margin:0 0 8px;color:#99a;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1e1e2b;border:2px solid #33334a;border-radius:12px;padding:8px 4px 6px;color:#eee;font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .card svg{width:56px;height:56px}
@@ -52,7 +52,7 @@ noscript p{background:#2a2638;margin:8px 12px;padding:8px;border-radius:8px;font
 </style></head><body>
 <header><h1>海門決戦 設定示唆メモ</h1><p>スマスロ 甲鉄城のカバネリ 海門決戦（解析確認日 2026-12-20）</p></header>
 <div class="tabs" role="tablist"><button type="button" role="tab" id="t-memo" aria-selected="true">設定判定</button><button type="button" role="tab" id="t-ym" aria-selected="false">やめ時</button><button type="button" role="tab" id="t-tp" aria-selected="false">小ネタ</button><button type="button" role="tab" id="t-gl" aria-selected="false">用語</button></div>
-<div id="sum" hidden><div class="sets"><div class="set" id="s1"><small>設定</small><b>1</b><div class="bar"><i></i></div></div><div class="set" id="s2"><small>設定</small><b>2</b><div class="bar"><i></i></div></div><div class="set" id="s3"><small>設定</small><b>3</b><div class="bar"><i></i></div></div><div class="set" id="s4"><small>設定</small><b>4</b><div class="bar"><i></i></div></div><div class="set" id="s5"><small>設定</small><b>5</b><div class="bar"><i></i></div></div><div class="set" id="s6"><small>設定</small><b>6</b><div class="bar"><i></i></div></div></div><div id="range"></div><div id="tilt"></div>
+<div id="sum" hidden><div class="sets"><div class="set" id="s1"><small>設定</small><b>1</b><div class="bar"><i></i></div></div><div class="set" id="s2"><small>設定</small><b>2</b><div class="bar"><i></i></div></div><div class="set" id="s3"><small>設定</small><b>3</b><div class="bar"><i></i></div></div><div class="set" id="s4"><small>設定</small><b>4</b><div class="bar"><i></i></div></div><div class="set" id="s5"><small>設定</small><b>5</b><div class="bar"><i></i></div></div><div class="set" id="s6"><small>設定</small><b>6</b><div class="bar"><i></i></div></div></div><p id="warn" hidden>この環境では保存できません。今回の記録は画面を閉じると失われます。</p><div id="range"></div><div id="tilt"></div>
 <div class="ctl"><button id="undo" type="button">1つ戻す</button><button id="reset" class="rst" type="button">リセット</button></div></div>
 <noscript><p>この開き方ではタップ集計が動かないけど、各演出の意味はそのまま見られるよ。</p></noscript>
 <nav><a href="#c-end">ST終了画面</a><a href="#c-trophy">サミートロフィー</a><a href="#c-kuji">おみくじ（アイテムくじ）</a><a href="#c-voice">ボイス（カバネリボーナス中）</a><a href="#c-chara">キャラ紹介（カバネリボーナス中）</a><a href="#c-uwa">特殊上乗せ（カバネリアタック・無名）</a><a href="#c-coin">獲得枚数表示</a></nav>
@@ -99,27 +99,28 @@ noscript p{background:#2a2638;margin:8px 12px;padding:8px;border-radius:8px;font
 <p>「3サイト」は調べた3つの解析サイトすべてに載っていたもの、「2サイト」は2つだけのもの。2サイトのものは範囲をしぼらず、傾きの参考にだけ使ってる。「割れ」はサイトによって内容が違うので計算に入れていない。</p>
 <p>示唆は出やすさの偏りで、設定を保証するものじゃない。「濃厚」も確定ではない。偶数・3・5などの弱い示唆は1回では判断しにくい。上の棒はざっくりした傾きで、確率の計算ではない。店舗カスタムで出たトロフィーは対象外。</p>
 <h3>出典（いずれも個人・メディア運営の解析サイト、確認日 2026-12-20）</h3><ul><li>1GAME（1geki.jp）：https://1geki.jp/slot/l_kabaneri2/0/、https://1geki.jp/slot/l_kabaneri2/3/、https://1geki.jp/slot/l_kabaneri2/7/</li><li>なな徹（nana-press.com）：https://nana-press.com/kaiseki/machine/1097/35406/、https://nana-press.com/kaiseki/machine/1097/35404/、https://nana-press.com/kaiseki/machine/1097/35440/、https://nana-press.com/kaiseki/machine/1097/35435/、https://nana-press.com/kaiseki/machine/1097/35555/</li><li>ちょんぼりすた（chonborista.com）：https://chonborista.com/slot/sammy-slot/255633/</li><li>P-TOWN（p-town.dmm.com）※小ネタのみ：https://p-town.dmm.com/machines/4930</li><li>アルテマ（altema.jp）※やめ時のみ：https://altema.jp/pachimo/lkabaneriyamedoki</li></ul>
-<p>回転数や小役カウントが必要な要素（初当たり確率・下段ベルなど）は入れていない。演出の絵はオリジナルのアイコンで、実機の画面ではない。</p>
+<p>アプリの版：v2（2026-12-20 更新）</p><p>回転数や小役カウントが必要な要素（初当たり確率・下段ベルなど）は入れていない。演出の絵はオリジナルのアイコンで、実機の画面ではない。</p>
 </footer>
 <script>
 (function(){
 var D={"end_def": {"label": "デフォルト", "kind": "none", "meaning": "示唆なし", "src": "ABC"}, "end_all": {"label": "キャラ集合", "kind": "soft", "meaning": "高設定示唆", "src": "ABC", "fx": {"high": 2}}, "end_swim": {"label": "無名＆菖蒲（水着）", "kind": "hard", "meaning": "設定6濃厚", "src": "ABC", "allow": [6]}, "tr_cu": {"label": "銅", "kind": "hard", "meaning": "設定2以上濃厚", "src": "ABC", "allow": [2, 3, 4, 5, 6]}, "tr_ag": {"label": "銀", "kind": "hard", "meaning": "設定3以上濃厚", "src": "ABC", "allow": [3, 4, 5, 6]}, "tr_au": {"label": "金", "kind": "hard", "meaning": "設定4以上濃厚", "src": "ABC", "allow": [4, 5, 6]}, "tr_kr": {"label": "キリン柄", "kind": "hard", "meaning": "設定5以上濃厚", "src": "ABC", "allow": [5, 6]}, "tr_rb": {"label": "虹", "kind": "hard", "meaning": "設定6濃厚", "src": "ABC", "allow": [6]}, "kj_dai": {"label": "大吉", "kind": "hard", "meaning": "設定6濃厚", "src": "ABC", "allow": [6]}, "kj_chu": {"label": "中吉", "kind": "hard", "meaning": "設定4以上濃厚", "src": "ABC", "allow": [4, 5, 6]}, "kj_sho": {"label": "小吉", "kind": "hard", "meaning": "設定2以上濃厚", "src": "ABC", "allow": [2, 3, 4, 5, 6]}, "kj_miya": {"label": "ミヤマカラスアゲハ", "kind": "soft", "meaning": "高設定示唆（強）", "src": "ABC", "fx": {"high": 3}}, "kj_yumi": {"label": "菖蒲の弓", "kind": "soft", "meaning": "高設定示唆", "src": "ABC", "fx": {"high": 2}}, "kj_kata": {"label": "来栖の刀", "kind": "soft", "meaning": "設定2・3否定寄り", "src": "AB", "fx": {"deny": [2, 3]}}, "kj_kend": {"label": "無名のけん玉", "kind": "soft", "meaning": "設定1・3否定寄り", "src": "AB", "fx": {"deny": [1, 3]}}, "kj_fukuro": {"label": "自決袋", "kind": "soft", "meaning": "設定1で出にくい", "src": "AB", "fx": {"less": [1]}}, "kj_tanju": {"label": "無名の短銃", "kind": "soft", "meaning": "設定3で出にくい", "src": "AB", "fx": {"less": [3]}}, "kj_tsutsu": {"label": "ツラヌキ筒", "kind": "soft", "meaning": "設定4で出にくい", "src": "AB", "fx": {"less": [4]}}, "vo_male": {"label": "男性キャラ（景之以外）", "kind": "soft", "meaning": "設定3・5示唆", "src": "ABC", "fx": {"odd": 1}}, "vo_female": {"label": "女性キャラ（無名の特殊以外）", "kind": "soft", "meaning": "偶数設定示唆", "src": "ABC", "fx": {"even": 1}}, "vo_kage1": {"label": "景之「なぜ言わなかった…」", "kind": "soft", "meaning": "高設定示唆（弱）", "src": "ABC", "fx": {"high": 1}}, "vo_kage2": {"label": "景之「私は…ヒトか、カバネか！？」", "kind": "soft", "meaning": "高設定示唆（中）", "src": "ABC", "fx": {"high": 2}}, "vo_kage3": {"label": "景之「今年は最後かな」", "kind": "soft", "meaning": "高設定示唆（強）", "src": "ABC", "fx": {"high": 3}}, "vo_mumei": {"label": "無名「やっぱりこの台…普通じゃないね」", "kind": "hard", "meaning": "設定2以上濃厚", "src": "ABC", "allow": [2, 3, 4, 5, 6]}, "vo_none": {"label": "ボイスなし", "kind": "hard", "meaning": "設定5以上濃厚", "src": "ABC", "allow": [5, 6]}, "ch_female": {"label": "女性キャラ", "kind": "soft", "meaning": "偶数設定示唆", "src": "ABC", "fx": {"even": 1}}, "ch_male": {"label": "男性キャラ", "kind": "soft", "meaning": "設定3・5示唆", "src": "ABC", "fx": {"odd": 1}}, "ch_mima": {"label": "美馬", "kind": "hard", "meaning": "設定4以上濃厚", "src": "ABC", "allow": [4, 5, 6]}, "uw_44": {"label": "+44", "kind": "hard", "meaning": "設定4以上濃厚", "src": "ABC", "allow": [4, 5, 6]}, "uw_55": {"label": "+55", "kind": "hard", "meaning": "設定5以上濃厚", "src": "ABC", "allow": [5, 6]}, "uw_66": {"label": "+66", "kind": "hard", "meaning": "設定6濃厚", "src": "ABC", "allow": [6]}, "uw_77": {"label": "+77", "kind": "split", "meaning": "情報が割れている（計算に入れない）", "src": "ABC"}, "cn_456": {"label": "456 OVER", "kind": "hard", "meaning": "設定4以上濃厚", "src": "ABC", "allow": [4, 5, 6]}, "cn_666": {"label": "666 OVER", "kind": "hard", "meaning": "設定6濃厚", "src": "ABC", "allow": [6]}},KEY='kabaneri-unato-hist-v1',hist=[];
 try{hist=JSON.parse(localStorage.getItem(KEY)||'[]').filter(function(x){return D[x]});}catch(e){hist=[];}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(hist));}catch(e){}}
+var warn=document.getElementById('warn');function save(){var ok=true;try{localStorage.setItem(KEY,JSON.stringify(hist));}catch(e){ok=false;}warn.hidden=ok;return ok;}save();
 document.body.classList.add('js');var TB={memo:'t-memo',ymt:'t-ym',tp:'t-tp',gl:'t-gl'};function tab(k,keep){var bc=document.body.classList;bc.toggle('gl',k==='gl');bc.toggle('tp',k==='tp');bc.toggle('ymt',k==='ymt');bc.toggle('alt',k!=='memo');for(var x in TB)document.getElementById(TB[x]).setAttribute('aria-selected',x===k);if(!keep)window.scrollTo(0,0);}document.getElementById('t-memo').onclick=function(){tab('memo')};document.getElementById('t-tp').onclick=function(){tab('tp')};document.getElementById('t-ym').onclick=function(){tab('ymt')};document.getElementById('t-gl').onclick=function(){tab('gl')};document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();tab('memo',true);var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView();});});
 var sum=document.getElementById('sum');sum.hidden=false;document.getElementById('hist').hidden=false;
 function render(){
- var allow=[1,2,3,4,5,6],score=[0,0,0,0,0,0,0],even=0,odd=0,high=0,highN=0,ref=[],conflict=false,cnt={};
+ var allow=[1,2,3,4,5,6],score=[0,0,0,0,0,0,0],even=0,odd=0,high=0,highN=0,ref=[],refN={},conflict=false,cnt={};
+ function addRef(l){if(!refN[l]){refN[l]=0;ref.push(l);}refN[l]++;}
  hist.forEach(function(id){var it=D[id];cnt[id]=(cnt[id]||0)+1;
   if(it.kind==='hard'){var na=allow.filter(function(s){return it.allow.indexOf(s)>=0});if(na.length===0)conflict=true;else allow=na;}
   if(it.kind==='soft'){var f=it.fx;
    if(f.even){even++;[2,4,6].forEach(function(s){score[s]+=1});}
    if(f.odd){odd++;[3,5].forEach(function(s){score[s]+=1});}
    if(f.high){high+=f.high;highN++;[4,5,6].forEach(function(s){score[s]+=f.high});}
-   if(f.deny){ref.push(it.label);f.deny.forEach(function(s){score[s]-=2});}
-   if(f.less){ref.push(it.label);f.less.forEach(function(s){score[s]-=1});}
+   if(f.deny){addRef(it.label);f.deny.forEach(function(s){score[s]-=2});}
+   if(f.less){addRef(it.label);f.less.forEach(function(s){score[s]-=1});}
   }
-  if(it.kind==='split'){ref.push(it.label+'（割れ・計算外）');}
+  if(it.kind==='split'){addRef(it.label+'（割れ・計算外）');}
  });
  var mn=Infinity,mx=-Infinity;allow.forEach(function(s){mn=Math.min(mn,score[s]);mx=Math.max(mx,score[s]);});
  for(var s=1;s<=6;s++){var el=document.getElementById('s'+s),ok=allow.indexOf(s)>=0;el.classList.toggle('out',!ok);
@@ -131,8 +132,8 @@ function render(){
  else if(allow.length===1){r.textContent='設定'+allow[0]+'濃厚';}
  else{var c=allow[allow.length-1]-allow[0]===allow.length-1;r.textContent=(c?('設定'+allow[0]+'〜'+allow[allow.length-1]):('設定'+allow.join('・')))+'の可能性（濃厚示唆より）';}
  if(conflict)r.textContent+=' ／ 濃厚示唆どうしが食い違ってる（押し間違いか店舗カスタムかも）';
- var p=[];if(even)p.push('偶数示唆×'+even);if(odd)p.push('3・5示唆×'+odd);if(highN)p.push('高設定示唆×'+highN);if(ref.length)p.push('参考：'+ref.join('、'));
- t.textContent=p.length?('弱い示唆の傾き：'+p.join(' ／ ')):'';
+ var p=[];if(even)p.push('偶数示唆×'+even);if(odd)p.push('3・5示唆×'+odd);if(highN)p.push('高設定示唆×'+highN);if(ref.length)p.push('参考：'+ref.map(function(l){return refN[l]>1?l+'×'+refN[l]:l}).join('、'));
+ t.textContent=p.length?('弱い示唆の傾き：'+p.join(' ／ ')):'';sumH();
  document.querySelectorAll('.card').forEach(function(c){var n=cnt[c.dataset.id]||0,b=c.querySelector('.cnt');b.hidden=!n;b.textContent=n;c.classList.toggle('on',n>0);});
  var hl=document.getElementById('hl');hl.innerHTML='';
  if(!hist.length){hl.innerHTML='<li class="empty">まだ記録なし</li>';}
@@ -141,7 +142,8 @@ function render(){
 document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){hist.push(c.dataset.id);save();render();c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');});});
 document.getElementById('undo').onclick=function(){hist.pop();save();render();};
 document.getElementById('reset').onclick=function(){var b=this;if(b.dataset.arm){hist=[];save();render();b.textContent='リセット';delete b.dataset.arm;}else{b.dataset.arm=1;b.textContent='もう一度押すと全部消える';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent='リセット';}},3000);}};
-render();
-if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+function sumH(){document.documentElement.style.setProperty('--sumh',sum.offsetHeight+'px');}
+render();sumH();if(window.ResizeObserver){new ResizeObserver(sumH).observe(sum);}else{window.addEventListener('resize',sumH);}
+if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});}
 })();
 </script></body></html>
