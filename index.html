@@ -340,7 +340,7 @@ function profitText(){if(money.coin==null)return null;if(money.rate==null||!(mon
 var pendPlus=false;
 function showStop(why){var pt=profitText();$('stop-line').textContent='使った '+yen(money.used)+(pt?' ／ '+pt:'');
  $('stop-note').textContent=(why==='zero'?'持ち枚数が0になったよ。続けるならここからまた使うことになる。':(money.rate>0&&money.coin!=null?'今やめた場合の概算。この先当たりが続く保証はない。':''))+'どうするかは自分で決めてね。';
- $('bud-stop').hidden=false;$('bud-plus').disabled=true;}
+ $('bud-stop').hidden=false;$('bud-plus').disabled=true;try{$('budget').scrollIntoView({block:'start'});}catch(e){}}
 function hideStop(){$('bud-stop').hidden=true;pendPlus=false;$('bud-plus').disabled=false;}
 function leaveSum(rt){if(rt==null)rt=rangeOf(calc().allow,known().length>0);$('leavesum').textContent='今日の記録：演出'+known().length+'件、'+rt+'。'+(money.limit!=null||money.used>0||money.coin!=null?'使った額 '+yen(money.used)+(money.limit!=null?'（上限 '+yen(money.limit)+'）':'')+'。'+(profitText()?profitText()+'。':''):'');}
 function renderMoney(){if(money.date!==today()){money={date:today(),limit:null,used:0,coin:null,rate:null};jset(MKEY,money);}
@@ -349,7 +349,7 @@ function renderMoney(){if(money.date!==today()){money={date:today(),limit:null,u
  $('bud-msg').hidden=!(money.limit!=null&&money.used>=money.limit);if(typeof calc==='function')leaveSum();}
 function nz(v){return v===''?null:Math.max(0,Math.round(+v));}
 function fillForm(){$('bud-lim').value=money.limit==null?'':money.limit;$('bud-used').value=money.used;$('bud-cm').value=money.cm==null?'':money.cm;$('bud-cu').value=money.cu==null?'':money.cu;$('bud-rate').value=money.rate==null?'':money.rate;}
-$('bud-save').addEventListener('click',function(){hideStop();var l=$('bud-lim').value,u=$('bud-used').value,r=$('bud-rate').value;money.limit=l===''?null:Math.max(0,Math.round(+l));money.used=u===''?0:Math.max(0,Math.round(+u));var oc=money.coin;money.cm=nz($('bud-cm').value);money.cu=nz($('bud-cu').value);money.coin=(money.cm==null&&money.cu==null)?null:(money.cm||0)+(money.cu||0);money.rate=r===''?null:Math.max(0,+r);jset(MKEY,money);$('bud-set').open=false;renderMoney();toast('この端末に保存した');if(money.coin!=null&&money.coin!==oc)showStop(money.coin===0?'zero':'coin');});
+$('bud-save').addEventListener('click',function(){hideStop();var l=$('bud-lim').value,u=$('bud-used').value,r=$('bud-rate').value;money.limit=l===''?null:Math.max(0,Math.round(+l));money.used=u===''?0:Math.max(0,Math.round(+u));var oc=money.coin;money.cm=nz($('bud-cm').value);money.cu=nz($('bud-cu').value);money.coin=(money.cm==null&&money.cu==null)?null:(money.cm||0)+(money.cu||0);money.rate=r===''?null:Math.max(0,+r);jset(MKEY,money);$('bud-set').open=false;renderMoney();try{$('budget').scrollIntoView({block:'start'});}catch(e){}toast('この端末に保存した');if(money.coin!=null&&money.coin!==oc)showStop(money.coin===0?'zero':'coin');});
 function plus(){money.used+=1000;jset(MKEY,money);renderMoney();toast('使った額 '+yen(money.used));}
 $('bud-plus').addEventListener('click',function(){if(!$('bud-stop').hidden)return;if(money.coin===0){pendPlus=true;showStop('zero');return;}plus();});
 $('stop-end').addEventListener('click',function(){hideStop();snap();goStep('leave');persist();render();view('nav');window.scrollTo(0,0);});
