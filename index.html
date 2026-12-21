@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v79</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v80</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -478,7 +478,7 @@ var SUMD={situ:{
  rinne:{spec:[['その周期で当たりやすいことの示唆','B']],one:[['その周期の終わりまで続ける、という考え方','B']],unk:['その周期で当たるか']}}};
 // 初心者向けのまとめには出さない行（交換の条件・機械割）。各サイトの見解と出典にも出さない
 function sumSkip(t){return /等価交換|枚交換|機械割/.test(t);}
-var sumOpenNow=false,sumBack=false,sumBackStep=null;
+var sumReady=false,sumOpenNow=false,sumBack=false,sumBackStep=null;
 function sumEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function sumSrc(ls){return '（'+siteNm(ls)+(ls.length===1?'のみ':'')+'）';}
 // 天井：設定変更が分からない場面では、残りを言い切らない
@@ -487,7 +487,7 @@ function sumCeil(G){var def=ys.s==='kakenuke'||ys.s==='kagenoyuki'||ys.c==='kake
  if(!def&&asa){r.push('設定変更されていた場合：天井は596G・最大4周期'+(G!=null?(G>=596?'（今 '+G+'G。596Gに来ている）':'。今 '+G+'G で、596Gまでの差は '+(596-G)+'G'):''));r.push('前日のままの場合：前日までのゲーム数を引き継ぐので、天井までの残りは分からない');return r;}
  var ce=matCeil();if(!ce)return r;if(ys.s==='shunjo'||ys.c==='shunjo'){r.push(ce.g!=null?(G!=null?'入れた '+G+'G が前のSTから引き継いだゲーム数なら、天井（'+ce.g+'G）までの差は '+Math.max(0,ce.g-G)+'G':'天井は'+ce.g+'G。ゲーム数は前のSTから引き継ぐ'):'天井のゲーム数は、前の状態によって違う');r.push('引き継いだゲーム数が分からなければ、天井までの正確な残りは分からない（画面の数字より深いことがある）');return r;}var t='天井は'+ce.t.replace(/。.*$/,'');if(ce.g!=null){if(G!=null)t+=G>=ce.g?'。今 '+G+'G（天井のゲーム数に来ている）':'。今 '+G+'G で、天井まであと '+(ce.g-G)+'G（周期の終わりで先に来ることもある）';else t+='。今のゲーム数が分からないので、残りは未確認';}r.push(t);
  return r;}
-function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[open]>summary'),function(x){return x.textContent;});el.innerHTML='';var L=null,c=null;try{L=curLimit();c=cur();}catch(x){}var ei=typeof endInfo==='function'?endInfo():null;
+function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[open]>summary'),function(x){return x.textContent;}),fa=document.activeElement,fs=fa&&el.contains(fa)&&fa.tagName==='SUMMARY'?fa.textContent:null;el.innerHTML='';var L=null,c=null;try{L=curLimit();c=cur();}catch(x){}var ei=typeof endInfo==='function'?endInfo():null;
  function sec(t){var d=sumEl('section','sumsec');d.appendChild(sumEl('h3',null,t));el.appendChild(d);return d;}
  function ul(p,items){var u=sumEl('ul');items.forEach(function(t){u.appendChild(sumEl('li',null,t));});p.appendChild(u);return u;}
  // 知らせ（予算・終了予定）
@@ -530,16 +530,16 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  var s5=sec('❓ 今は分からないこと');ul(s5,unk);
  // 詳しいもの（たたむ）
  var dt=sumEl('details','sumdet');dt.appendChild(sumEl('summary',null,'各サイトの見解と出典'));var raw=[];
- function addR(lab,ls){ls.forEach(function(l){if(sumSkip(l[1]))return;raw.push(lab+'｜'+(l[0]==='site'?siteNm(l[2])+'：':Y.labels[l[0]]+'（'+siteNm(l[2])+'）：')+l[1]);});}
+ function addR(lab,ls){ls.forEach(function(l){if(sumSkip(l[1]))return;var tx=l[1];if(sumAsaCond()&&/^天井が596G/.test(tx))tx='設定変更されていた場合、'+tx;raw.push(lab+'｜'+(l[0]==='site'?siteNm(l[2])+'：':Y.labels[l[0]]+'（'+siteNm(l[2])+'）：')+tx);});}
  if(ys.s)addR(Y.situ[ys.s].label,Y.situ[ys.s].lines);fl.forEach(function(f){addR(Y.flags[f].label,Y.flags[f].lines);});
  if(raw.length)ul(dt,raw);else dt.appendChild(sumEl('p','hint','場面や手がかりを選ぶと出る。'));dt.appendChild(sumEl('p','hint','各サイトの記事を、このアプリで短くまとめたもの。原文そのままではない。'));el.appendChild(dt);
  var ce0=ys.s?matCeil():null,rl=ruleLines(ce0,G,L,c);if(!(rl.length===1&&/^まだ決めていない/.test(rl[0]))){var dr=sumEl('details','sumdet');dr.appendChild(sumEl('summary',null,'自分で決めたルール'));ul(dr,rl);el.appendChild(dr);}
- el.querySelectorAll('details').forEach(function(d){if(op.indexOf(d.firstChild.textContent)>=0)d.open=true;});
+ el.querySelectorAll('details').forEach(function(d){if(op.indexOf(d.firstChild.textContent)>=0)d.open=true;if(fs&&d.firstChild.textContent===fs)try{d.firstChild.focus({preventScroll:true});}catch(x){}});
  if(!inCheck){var bb=sumEl('div','sumbtn');var b1=sumEl('button','evb','今日はここで終える（帰る前の確認へ）');b1.type='button';b1.addEventListener('click',function(){sumClose();askLeave();});var b2=sumEl('button','evb sumback','元の画面に戻る');b2.type='button';b2.addEventListener('click',sumClose);bb.appendChild(b1);bb.appendChild(b2);el.appendChild(bb);}
 }
 function sumShow(){sumOpenNow=true;sumBuild($('sumbody'),false);$('sumov').hidden=false;$('sumov').scrollTop=0;}
 function sumClose(){sumOpenNow=false;$('sumov').hidden=true;}
-function sumRefresh(){if(sumOpenNow){var y=$('sumov').scrollTop;sumBuild($('sumbody'),false);$('sumov').scrollTop=y;}if(ns&&ns.step==='check'&&typeof updMat==='function')updMat();}
+function sumRefresh(){if(sumOpenNow){var y=$('sumov').scrollTop;sumBuild($('sumbody'),false);$('sumov').scrollTop=y;}if(sumReady&&ns&&ns.step==='check'&&typeof updMat==='function')updMat();}
 // 持ちメダル・金額を直す：入力欄を開いて、閉じたらまとめに戻る
 function sumToForm(){var fromOv=sumOpenNow;if(fromOv){sumClose();sumBack=true;sumBackStep=ns.step;}var was=!!fBase;$('bud-set').open=true;if(!was)fillForm();applyScene();try{$('bud-set').scrollIntoView({block:'start'});}catch(x){}var t=$('bud-cm');if(t)t.focus();}
 $('bud-set').addEventListener('toggle',function(){if(!$('bud-set').open&&sumBack){sumBack=false;if(document.body.getAttribute('data-v')==='nav'&&ns.step===sumBackStep&&!roMode)sumShow();}});
@@ -1223,8 +1223,8 @@ function ruleLines(ce,G,L,c){var r=[];
  if(ys.s){var tg=null,tt='',useSt=true;
   if(ce&&ce.short){if(rule.sh==='ceil'){tg=596;tt='天井（596G・最大4周期）まで見る'+(typeof sumAsaCond==='function'&&sumAsaCond()?'（596Gは、設定変更されていた場合）':'');useSt=false;}else if(rule.sh===''){tt='天井が短い場面のルールは決めていない';useSt=false;}}
   if(useSt){var st=rule.st;if(st==='0')tt='ST後はすぐやめる';else if(st==='150'||st==='300'){tg=+st;tt=(st==='150'?'1周期（150G）':'2周期（300G）')+'まで見る';}else if(st==='ceil'){tg=ce?ce.g:null;tt='天井まで見る'+(tg==null?'（今の場面では天井のゲーム数が分からない）':'');}else tt='ふつうのST後のルールは決めていない';}
-  var ln='この場面：'+tt;if(tg!=null&&G!=null)ln+=G>=tg?'（今 '+G+'G。決めた区切りに来ている）':'（今 '+G+'G、あと '+(tg-G)+'G）';else if(tg!=null){var pp=ys.p||0;ln+=(tg===150&&pp>=1)||(tg===300&&pp>=2)?'（区切りを過ぎた、と記録してある。決めた区切りに来ている）':pp?'（'+pp+'周期目を過ぎた、と記録してある）':'（下に今のゲーム数を入れると、残りが出る）';}r.push(ln);}
- if(['lamp','sakura','kaimon','rinne'].some(function(f){return ys.f[f];}))r.push(rule.sg==='ext'?'手がかりが出たので、サイトの区切りの目安（下）まで延ばす':rule.sg==='no'?'手がかりが出ても延ばさない':'手がかりが出たときのルールは決めていない');
+  var ln='この場面：'+tt,cond=/天井/.test(tt)&&(ys.s==='shunjo'||ys.c==='shunjo');if(cond&&tg!=null&&G!=null)ln+='（入れた '+G+'G が前のSTから引き継いだゲーム数なら、'+(G>=tg?'決めた区切りに来ている':'あと '+(tg-G)+'G')+'。引き継いだゲーム数が分からなければ、残りは分からない）';else if(tg!=null&&G!=null)ln+=G>=tg?'（今 '+G+'G。決めた区切りに来ている）':'（今 '+G+'G、あと '+(tg-G)+'G）';else if(tg!=null){var pp=ys.p||0;ln+=(tg===150&&pp>=1)||(tg===300&&pp>=2)?'（区切りを過ぎた、と記録してある。決めた区切りに来ている）':pp?'（'+pp+'周期目を過ぎた、と記録してある）':'（今のゲーム数を入れると、残りが出る）';}r.push(ln);}
+ if(['lamp','sakura','kaimon','rinne'].some(function(f){return ys.f[f];}))r.push(rule.sg==='ext'?'手がかりが出たので、サイトの区切りの目安まで延ばす':rule.sg==='no'?'手がかりが出ても延ばさない':'手がかりが出たときのルールは決めていない');
  if(rule.m)r.push('メモ：'+rule.m);
  return r;}
 function updMat(){if(typeof qsRender==='function')qsRender();var el=$('ymat');if(!el)return;if(typeof sumBuild==='function'&&typeof SUMD!=='undefined'&&SUMD&&typeof rule==='object'&&rule&&typeof ys==='object'&&ys)sumBuild(el,true);yruleInto();}
@@ -1232,7 +1232,7 @@ function updMat(){if(typeof qsRender==='function')qsRender();var el=$('ymat');if
 function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!ns)return;document.querySelectorAll('.yrule').forEach(function(e){e.hidden=true;e.innerHTML='';var h2=e.parentNode&&e.parentNode.querySelector('h2');if(h2&&h2.dataset.o)h2.textContent=h2.dataset.o;});var nl0=$('navlim'),bm0=$('bud-msg');if(nl0&&bm0)nl0.hidden=bm0.hidden;
  var stg={after0:0,after1:0,after30:0,cyc1:1,cyc2:2}[ns.step];if(stg==null||!STEPS[ns.step])return;var el=STEPS[ns.step].querySelector('.yrule');if(!el)return;
  var L=null,c=null;try{L=curLimit();c=cur();}catch(e){}var ce=matCeil(),st=rule.st,tt='',pend='',hit=false;
- if(ce.short&&rule.sh==='ceil')tt='天井が短い場面は、天井（596G・最大4周期）まで見る';
+ if(ce.short&&rule.sh==='ceil')tt='天井が短い場面は、天井（596G・最大4周期）まで見る'+(typeof sumAsaCond==='function'&&sumAsaCond()?'（596Gは、設定変更されていた場合）':'');
  else if(st==='0'){tt='ST後はすぐやめる';hit=true;pend=stg===0?'ここが決めた区切り':'決めた区切りはもう過ぎている';}
  else if(st==='150'){tt='ST後は1周期（150G）まで見る';if(stg===2){hit=true;pend='1周期が終わった。ここが決めた区切り';}else pend=stg===1?'ここで当たらなければ、決めた区切り':'まだ途中';}
  else if(st==='300'){tt='ST後は2周期（300G）まで見る';pend=stg===2?'ここで当たらなければ、決めた区切り':'まだ途中';}
@@ -1348,7 +1348,7 @@ $('draft-use').addEventListener('click',function(){var d=roDraft,rxm='';roDraft=
  toast('書きかけを戻した'+rxm);});
 $('draft-drop').addEventListener('click',function(){roDraft=null;reloadAll();qsDropDraft();$('draftbar').hidden=true;$('ro-draft').hidden=true;toast('保存済みの内容を使う');});
 if(!claim()&&!canWrite())setRO(true);
-view('nav');doc('list');render();
+view('nav');doc('list');render();sumReady=true;
 if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});}
 })();
 </script></body></html>
