@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v70</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v71</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <label>今日の上限（自分で決める額、円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -1008,8 +1008,8 @@ function loadRule(){var r=jget(RKEY),o={st:'',sh:'',sg:'',k:'',c:'',m:'',g:'',x:
 var rule=loadRule();
 function saveRule(){jset(RKEY,rule);}
 // ---- かんたん設定：今日の上限と、連チャン後のやめ時。保存先は今日の上限とやめ時のルール（新しい置き場所は作らない） ----
-var QKEY='kabaneri-unato-quick-v1',qsOpen=false,qsStEdit=false,qsStNone=false,qsOwnDirty=false,qsOwnBase=null;
-function qsOwnHide(){$('qs-ownbox').hidden=true;$('qs-limin').value='';$('qs-oerr').hidden=true;qsOwnDirty=false;qsOwnBase=null;}
+var QKEY='kabaneri-unato-quick-v1',qsOpen=false,qsStEdit=false,qsStNone=false,qsOwnDirty=false,qsOwnBase=null,qsOwnWarned=false;
+function qsOwnHide(){$('qs-ownbox').hidden=true;$('qs-limin').value='';$('qs-oerr').hidden=true;qsOwnDirty=false;qsOwnBase=null;qsOwnWarned=false;}
 var ST_LB={'':'連チャン後の区切りは決めていない','0':'連チャン後はすぐやめる','150':'連チャン後は1つ目の区切り（1周期）で確認','300':'連チャン後は2つ目の区切り（2周期）で確認','ceil':'連チャン後は天井まで'};
 var QLIMS=['5000','10000','20000','30000'];
 function qsSkip(){var q=jget(QKEY);return !!q&&typeof q==='object'&&q.skip===today();}
@@ -1024,8 +1024,8 @@ function qsClose(){qsOpen=false;qsStEdit=false;qsStNone=false;qsOwnHide();$('qs-
 // 上限を保存する（押したその時に、最新の保存を読み直してから書く）
 var QFAIL="上限を保存できなかった（端末の空き容量を確かめてね）。前の設定のまま";
 function qsSetLim(lim){var er=$('qs-err');er.hidden=true;reloadAll();var t=today(),L=dayset.date===t?dayset.limit:null;
- if(lim!==L){var ds={date:t,limit:lim,rate:dayset.date===t?dayset.rate:null};if(!commit(ledger,ds)){er.textContent=QFAIL;er.hidden=false;return false;}}
- if(lim===null&&!jset(QKEY,{skip:t})){er.textContent=QFAIL;er.hidden=false;return false;}qsOpen=true;renderMoney();renderLedger();qsRender();toast(lim!=null?'上限 '+yen(lim)+' を保存':'上限なしを保存');return true;}
+ var oq=null;if(lim===null){try{oq=localStorage.getItem(QKEY);}catch(x){}if(!jset(QKEY,{skip:t})){er.textContent=QFAIL;er.hidden=false;return false;}}
+ if(lim!==L){var ds={date:t,limit:lim,rate:dayset.date===t?dayset.rate:null};if(!commit(ledger,ds)){if(lim===null){try{if(oq==null)localStorage.removeItem(QKEY);else localStorage.setItem(QKEY,oq);}catch(x){}}reloadAll();qsRender();er.textContent=QFAIL;er.hidden=false;return false;}}qsOpen=true;renderMoney();renderLedger();qsRender();toast(lim!=null?'上限 '+yen(lim)+' を保存':'上限なしを保存');return true;}
 
 // 台ごとの値（ゲーム数・初当たり・CZ・今のゲーム数）は、3つとも保存できたときだけ変える。途中で失敗したら元に戻す
 var MFAIL='保存できなかった（端末の空き容量を確かめてね）。台の記録は前のまま';
@@ -1107,10 +1107,10 @@ function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!
 [['rl-st','st'],['rl-sh','sh'],['rl-sg','sg'],['rl-k','k'],['rl-c','c'],['rl-m','m'],['ym-g','g']].forEach(function(x){var e=$(x[0]);if(!e)return;e.value=rule[x[1]];
  e.addEventListener('input',function(){var v=e.value.trim();if(x[1]==='m')v=v.slice(0,60);else if(x[1]==='k'||x[1]==='c'||x[1]==='g'){var n=numOr(v);v=n==null?'':String(Math.round(n*10)/10).slice(0,6);}rule[x[1]]=v;if(x[1]==='g')rule.x='';saveRule();updMat();});});
 document.querySelectorAll('#qs [data-lim]').forEach(function(b){b.addEventListener('click',function(){qsOwnHide();qsSetLim(+b.dataset.lim);});});
-$('qs-own').addEventListener('click',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;reloadAll();var L=qsCurL();$('qs-ownbox').hidden=false;$('qs-limin').value=L!=null?String(L):'';qsOwnDirty=false;qsOwnBase=L;$('qs-limin').focus();});
+$('qs-own').addEventListener('click',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;reloadAll();var L=qsCurL();$('qs-ownbox').hidden=false;$('qs-limin').value=L!=null?String(L):'';qsOwnDirty=false;qsOwnBase=L;qsOwnWarned=false;$('qs-limin').focus();});
 function qsOErr(m){var e=$('qs-oerr');e.textContent=m;e.hidden=false;try{$('qs-limin').scrollIntoView({block:'center'});}catch(x){}$('qs-limin').focus();}
 function qsOwnSave(force){$('qs-oerr').hidden=true;var k=chkNum($('qs-limin').value,'used','上限');if(k.err||!(k.v>0)){qsOErr((k.err||'上限の額を入れてね（1円以上の整数）')+'。今の上限は'+(qsCurL()!=null?' '+yen(qsCurL()):'決めていない')+'のまま');return false;}
- if(!force){reloadAll();var L=qsCurL();if(L!==qsOwnBase){qsOErr('入力している間に、別の画面で上限が'+(L!=null?' '+yen(L):'なし')+' に変わった。'+yen(k.v)+' にするなら「この額にする」を押してね');qsOwnBase=L;return false;}}
+ if(!force){reloadAll();var L=qsCurL();if(L!==qsOwnBase){if(qsOwnWarned){qsOwnHide();toast('上限は'+(L!=null?' '+yen(L):'なし')+' のまま（入力した額は保存していない）');return true;}qsOwnWarned=true;qsOErr('入力している間に、別の画面で上限が'+(L!=null?' '+yen(L):'なし')+' に変わった。'+yen(k.v)+' にするなら「この額にする」を押してね。押さずに進むと、今の上限のままにする');return false;}}
  if(qsSetLim(k.v)){qsOwnHide();return true;}var er=$('qs-err');if(!er.hidden)qsOErr(er.textContent);return false;}
 $('qs-ownok').addEventListener('click',function(){qsOwnSave(true);});$('qs-limin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();qsOwnSave(true);}});$('qs-limin').addEventListener('input',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;qsOwnDirty=true;});
 $('qs-none').addEventListener('click',function(){qsOwnHide();qsSetLim(null);});
