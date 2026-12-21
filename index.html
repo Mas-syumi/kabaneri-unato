@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v62</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v63</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <label>今日の上限（自分で決める額、円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -202,7 +202,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
 
 <main id="v-money" class="view"><p class="hint mtop">使ったお金と収支、お店ごとの記録。この端末の中だけに残る。残したいときや別の端末に移したいときは、下の「ファイルに書き出す」で、iPhoneの共有の画面からGoogle Driveや「ファイル」に自分で保存できる（書き出すのは日ごとの記録とお店の名前・チャンス日の印。お店ごとのメモとレートは入らない）。</p>
 <section id="shops"><h2>お店ごとの記録<small class="h2s">設定判定には使いません</small></h2>
-<p class="hint">今日の利用状況で「今日のお店」を選んだ日が、お店ごとにまとまる。記録はこの端末の中だけ。どこにも送らない。</p>
+<p class="hint">今日の利用状況で「今日のお店」を選んだ日が、お店ごとにまとまる。記録はこの端末の中だけ。どこにも送らない。お店の一覧（名前・レート・メモ）は、下の「収支の記録」の「ファイルに書き出す」で一緒に書き出して残せる。</p>
 <div id="shoplist"></div>
 <p class="hint">チャンス日とふつうの日の収支のちがいは、行った日数が少ないうちは、たまたまの差がとても大きい。お店が設定を変えたかどうかは、これでは分からない。</p></section>
 <section id="ledger"><h2>収支の記録（日ごと）</h2>
@@ -211,7 +211,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
 <div class="row"><button type="button" id="led-exp">ファイルに書き出す</button><button type="button" id="led-imp">ファイルから読み込む</button></div>
 <input type="file" id="led-file" accept=".csv,text/csv,text/plain" hidden><div id="led-expf" class="ledask" hidden><b>書き出せなかった（共有の画面でエラーになった）</b><p class="hint">記録はそのまま。下のボタンでファイルとして保存するか、もう一度「ファイルに書き出す」を押してね。</p><div class="budb"><button type="button" id="led-expd">ファイルとして保存する</button></div></div>
 <div id="led-ask" class="ledask" hidden><b id="led-askt"></b><ul id="led-errs" class="lerr"></ul><p class="hint" id="led-note"></p><div class="budb"><button type="button" id="led-new">新しい日だけ足す</button><button type="button" id="led-add">同じ日も上書きして足す</button><button type="button" id="led-rep">全部置き換える</button><button type="button" id="led-no">やめる</button></div></div>
-<p class="hint">iPhoneでは、Safariとホーム画面のアプリで記録が別々になる（自動ではつながらない）。ファイルで移せるのは日ごとの収支の記録だけで、上限・演出の記録・台選び・ナビの途中は移らない。</p><p class="hint">読み込めるのは、このメモで書き出した形のファイルだけ。おかしな行が1つでもあると、行番号と理由を出して何も読み込まない。「収支」の列は使わず、読み込むときに計算し直す。書き出すのはCSVファイル（表計算で開ける形）。iPhoneなら共有の画面から「ファイル」やGoogle Driveに保存できる。家に帰って電波のあるところでやれば大丈夫。</p>
+<p class="hint">iPhoneでは、Safariとホーム画面のアプリで記録が別々になる（自動ではつながらない）。ファイルで移せるのは日ごとの収支の記録と、お店の一覧（名前・レート・メモ）だけで、上限・演出の記録・台選び・ナビの途中は移らない。</p><p class="hint">書き出すと、日ごとの記録（shushi）とお店の一覧（omise）の2つのファイルができる（どちらかが空なら1つ）。読み込むときは1つずつ選ぶ。お店の一覧を読み込むと、ないお店を足して、レートやメモが空のところだけ埋める。入っているレートやメモは変えない。</p><p class="hint">読み込めるのは、このメモで書き出した形のファイルだけ。おかしな行が1つでもあると、行番号と理由を出して何も読み込まない。「収支」の列は使わず、読み込むときに計算し直す。書き出すのはCSVファイル（表計算で開ける形）。iPhoneなら共有の画面から「ファイル」やGoogle Driveに保存できる。家に帰って電波のあるところでやれば大丈夫。</p>
 </section></main>
 
 <main id="v-lib" class="view"><section>
@@ -805,6 +805,18 @@ function renderLedger(){renderShops();var el=$('ledlist');el.innerHTML='';var re
    reloadAll();if(!commit(ledger.filter(function(x){return x.date!==e.date;}))){toast('保存できなかった。記録は消えていない');return;}delete ledStore[e.date];renderLedger();renderMoney();toast('1日分を消した');};
   lb.appendChild(ed);lb.appendChild(dl);r.appendChild(lb);el.appendChild(r);});updPlusMsg();if(typeof calc==='function')leaveSum();}
 var H6=['日付','メモ','使った額','持ち枚数','換金のレート','収支'],H8=H6.concat(['台の枚数','ユニットの枚数']),H10=H8.concat(['お店','チャンス日']);
+var HS=['お店','換金のレート','メモ'];
+function shopCSV(){var S=shopSt||loadShop(),rows=[HS];shopNames().forEach(function(n){rows.push([n,S.rate[n]>0?S.rate[n]:'',S.memo[n]||'']);});return rows.length>1?'\ufeff'+rows.map(function(r){return r.map(csvq).join(',');}).join('\r\n')+'\r\n':null;}
+function parseShopCSV(t){var sp=splitCSV(t.replace(/^\ufeff/,'')),R=sp.rows.filter(function(r){return !(r.f.length===1&&r.f[0].trim()===''&&!r.bad);});if(!R.length||R[0].bad||R[0].f.map(function(x){return x.trim();}).join(',')!==HS.join(','))return null;
+ var es=[],errs=[],seen={};R.slice(1).forEach(function(r){var f=r.f,why=[];if(r.bad)why.push(r.bad);if(f.length!==3)why.push('列の数が'+f.length+'（3のはず）');else{var raw=f[0].replace(/\s+/g,' ').trim();if(!raw)why.push('お店の名前が空');else if(raw.length>20)why.push('お店の名前が20文字より長い');else if(raw==='__new'||raw==='__bulk')why.push('お店の名前「'+raw+'」はこのメモでは使えない');
+  var ra=rateF(f[1]);if(ra===false)why.push('換金のレート「'+cut(f[1])+'」が使えない（1枚あたり1000円以下の数）');else if(ra===0)ra=null;var me=f[2].trim();if(me.length>200)why.push('メモが200文字より長い');
+  if(raw&&!why.length){if(seen[raw])why.push(seen[raw]+'行目と同じお店');else seen[raw]=r.n;}if(!why.length)es.push({n:raw,r:ra,m:me});}if(why.length)errs.push({n:r.n,why:why.join('、')});});
+ return {es:es,errs:errs};}
+function shopImport(es){var S=loadShop(),ad=0,rs=0,ms=0,kp=0;es.forEach(function(x){var n=x.n;if(S.names.indexOf(n)<0&&shopNames().indexOf(n)<0){ad++;}if(S.names.indexOf(n)<0){S.names.push(n);delete S.del[n];}
+  if(x.r){if(!(S.rate[n]>0)){S.rate[n]=x.r;delete S.del[n];rs++;}else if(S.rate[n]!==x.r)kp++;}
+  if(x.m){if(!S.memo[n]){S.memo[n]=x.m;ms++;}else if(S.memo[n]!==x.m)kp++;}});
+ if(!jset(SKEY,S)){ledShowErr('保存できなかった。端末の空き容量を確かめて、もう一度読み込んでね',[]);return;}shopSt=S;shopOpt();renderShops();if(typeof rxUpd==='function'&&fBase)rxUpd();
+ ledShowErr('お店の一覧を読み込んだ（'+es.length+'店）',[]);$('led-note').textContent=ad+'店を足した／'+(es.length-ad)+'店はすでにあった。レートを'+rs+'店、メモを'+ms+'店に入れた。'+(kp?'すでに入っていて、ファイルと違った'+kp+'か所は、今のまま変えていない。':'')+'日ごとの記録は変えていない。';toast(ad+'店を足した／'+(es.length-ad)+'店はすでにあった');}
 function csvq(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function toCSV(){var rows=[H10];ledger.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){rows.push([e.date,e.memo,e.used,e.coin,e.rate,e.profit,e.cm,e.cu,e.shop||'',e.chance?1:'']);});return '\ufeff'+rows.map(function(r){return r.map(csvq).join(',');}).join('\r\n')+'\r\n';}
 function splitCSV(t){var rows=[],row=[],bad=null,i=0,n=t.length,ln=1,st=1,f;
@@ -826,7 +838,7 @@ function rateLong(v){return /\.\d{4,}$/.test((v||'').trim());}
 function parseCSV(t){var sp=splitCSV(t.replace(/^\ufeff/,'')),R=sp.rows.filter(function(r){return !(r.f.length===1&&r.f[0].trim()===''&&!r.bad);}),errs=[],es=[],seen={},zr=0,rr=0;
  if(!R.length){errs.push({n:0,why:'中身が空'});return {es:es,errs:errs,zr:0};}
  var h=R[0].f.map(function(x){return x.trim();}).join(','),nc=h===H10.join(',')?10:(h===H8.join(',')?8:(h===H6.join(',')?6:0));
- if(R[0].bad||!nc){errs.push({n:R[0].n,why:'見出しの行が、このメモで書き出した形（'+H6.join(',')+'）と違う'});return {es:es,errs:errs,zr:0};}
+ if(R[0].bad||!nc){errs.push({n:R[0].n,why:'見出しの行が、このメモで書き出した形（日ごとの記録なら '+H6.join(',')+'…、お店の一覧なら '+HS.join(',')+'）と違う'});return {es:es,errs:errs,zr:0};}
  R.slice(1).forEach(function(r){var f=r.f,why=[],e=null;
   if(r.bad)why.push(r.bad);
   if(f.length!==nc)why.push('列の数が'+f.length+'（'+nc+'のはず）');
@@ -845,11 +857,13 @@ function parseCSV(t){var sp=splitCSV(t.replace(/^\ufeff/,'')),R=sp.rows.filter(f
  return {es:es,errs:errs,zr:zr,rr:rr};}
 function decodeBuf(buf){var u8=new Uint8Array(buf);try{return {t:new TextDecoder('utf-8',{fatal:true}).decode(u8),enc:'u'};}catch(e){}try{return {t:new TextDecoder('shift_jis',{fatal:true}).decode(u8),enc:'s'};}catch(e){}return null;}
 function dlFile(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
-var expBlob=null,expName='';
-$('led-exp').addEventListener('click',function(){$('led-expf').hidden=true;if(!ledger.length){toast('まだ記録がないよ');return;}expName='kabaneri-unato-shushi-'+today()+'.csv';expBlob=new Blob([toCSV()],{type:'text/csv'});
- try{if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare){var fl=new File([expBlob],expName,{type:'text/csv'});if(navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:expName}).then(function(){toast('書き出した');}).catch(function(err){if(err&&err.name==='AbortError'){toast('書き出しをやめた（記録はそのまま）');return;}$('led-expf').hidden=false;try{$('led-expf').scrollIntoView({block:'center'});}catch(x){}});return;}}}catch(e){}
- dlFile(expBlob,expName);toast('書き出した：'+expName);});
-$('led-expd').addEventListener('click',function(){if(expBlob){dlFile(expBlob,expName);toast('ファイルとして保存した：'+expName);}$('led-expf').hidden=true;});
+var expFs=[];
+function expDl(){expFs.forEach(function(x,i){setTimeout(function(){dlFile(x.b,x.n);},i*600);});}
+$('led-exp').addEventListener('click',function(){$('led-expf').hidden=true;var sc=shopCSV();if(!ledger.length&&!sc){toast('まだ記録もお店もないよ');return;}expFs=[];if(ledger.length)expFs.push({n:'kabaneri-unato-shushi-'+today()+'.csv',b:new Blob([toCSV()],{type:'text/csv'})});if(sc)expFs.push({n:'kabaneri-unato-omise-'+today()+'.csv',b:new Blob([sc],{type:'text/csv'})});
+ var what=expFs.length===2?'日ごとの記録とお店の一覧':ledger.length?'日ごとの記録':'お店の一覧';
+ try{if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare){var fl=expFs.map(function(x){return new File([x.b],x.n,{type:'text/csv'});});if(navigator.canShare({files:fl})){navigator.share({files:fl,title:fl[0].name}).then(function(){toast('書き出した（'+what+'）');}).catch(function(err){if(err&&err.name==='AbortError'){toast('書き出しをやめた（記録はそのまま）');return;}$('led-expf').hidden=false;try{$('led-expf').scrollIntoView({block:'center'});}catch(x){}});return;}}}catch(e){}
+ expDl();toast('書き出した（'+what+'）：'+expFs.map(function(x){return x.n;}).join('、'));});
+$('led-expd').addEventListener('click',function(){if(expFs.length){expDl();toast('ファイルとして保存した：'+expFs.map(function(x){return x.n;}).join('、'));}$('led-expf').hidden=true;});
 var ledPend=null,repT=null,readId=0;
 function ledReset(){ledPend=null;ledPendSig=null;clearTimeout(repT);var b=$('led-rep');delete b.dataset.arm;b.textContent='全部置き換える';$('led-ask').hidden=true;$('led-errs').innerHTML='';$('led-add').hidden=false;$('led-new').hidden=false;b.hidden=false;$('led-no').textContent='やめる';$('led-note').textContent='';}
 function ledShowErr(t,errs){ledReset();$('led-askt').textContent=t;var ul=$('led-errs');errs.slice(0,8).forEach(function(x){var li=document.createElement('li');li.textContent=(x.n?x.n+'行目：':'')+x.why;ul.appendChild(li);});if(errs.length>8){var li=document.createElement('li');li.textContent='ほかに'+(errs.length-8)+'件';ul.appendChild(li);}
@@ -858,6 +872,7 @@ $('led-imp').addEventListener('click',function(){ledReset();readId++;$('led-file
 $('led-file').addEventListener('change',function(){ledReset();var f=this.files&&this.files[0];if(!f)return;var my=++readId,rd=new FileReader();
  rd.onerror=function(){if(my===readId)ledShowErr('ファイルを読めなかった',[]);};
  rd.onload=function(){if(my!==readId)return;var dc=typeof TextDecoder==='function'?decodeBuf(rd.result):null;if(!dc){ledShowErr('文字を読み取れなかった。このメモで書き出したファイル（UTF-8）を選んでね',[]);return;}
+  var sp=parseShopCSV(dc.t);if(sp){if(sp.errs.length){ledShowErr('このお店の一覧のファイルは読み込めない。下の行を直すか、別のファイルを選んでね',sp.errs);return;}if(!sp.es.length){ledShowErr('このファイルには、読み込めるお店が1つもない',[]);return;}shopImport(sp.es);return;}
   var p=parseCSV(dc.t);if(p.errs.length){ledShowErr('このファイルは読み込めない。下の行を直すか、別のファイルを選んでね',p.errs);return;}
   if(!p.es.length){ledShowErr('このファイルには、読み込める日の記録が1つもない',[]);return;}
   ledPend=p.es;ledMeta={zr:p.zr,rr:p.rr,sj:dc.enc==='s'?(p.es.filter(function(e){return e.memo;}).slice(0,3).map(function(e){return '「'+e.memo+'」';}).join('')||'（メモなし）'):null};ledNote();
