@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v66</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v67</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <label>今日の上限（自分で決める額、円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -588,7 +588,7 @@ function renderMoney(){if(shownDate!==today()){shownDate=today();hideStop();}if(
  if(!$('bud-stop').hidden&&stopSnap!==JSON.stringify(c))hideStop();
  refreshForm();
  renderMig();
- var bm=$('bud-msg'),ov=L!=null&&c.used>L;bm.hidden=!(L!=null&&c.used>=L);bm.classList.toggle('over',ov);bm.textContent=ov?'決めた上限を '+yen(c.used-L)+' 超えている':'決めた上限に届いたよ';var nl=$('navlim');nl.hidden=bm.hidden;nl.textContent=bm.hidden?'':(ov?'決めた上限を '+yen(c.used-L)+' 超えている（上限 '+yen(L)+'／使った '+yen(c.used)+'）':'決めた上限に届いたよ（上限 '+yen(L)+'／使った '+yen(c.used)+'）');if(typeof lxHas==='function'&&lxHas())lxShow();if(typeof calc==='function')leaveSum();if(typeof updMat==='function'&&typeof rule!=='undefined')updMat();}
+ var bm=$('bud-msg'),ov=L!=null&&c.used>L;bm.hidden=!(L!=null&&c.used>=L);bm.classList.toggle('over',ov);bm.textContent=ov?'決めた上限を '+yen(c.used-L)+' 超えている':'決めた上限に届いたよ';var nl=$('navlim');nl.hidden=bm.hidden;nl.textContent=bm.hidden?'':(ov?'決めた上限を '+yen(c.used-L)+' 超えている（上限 '+yen(L)+'／使った '+yen(c.used)+'）':'決めた上限に届いたよ（上限 '+yen(L)+'／使った '+yen(c.used)+'）');if(typeof lxHas==='function'&&lxHas()){var lbx=$('lx-ex');if(!lbx.hidden){var lx=lxRead(),ld=lbx.dataset.d;if(lx.err)lxBoxHide();else if(ld&&cSig(cur(ld))!==lbx.dataset.sig)lxBox(ld,lx,cur(ld),'記録が変わったので、金額を出し直した');}else lxShow();}if(typeof calc==='function')leaveSum();if(typeof updMat==='function'&&typeof rule!=='undefined')updMat();}
 function nz(v){if(v==='')return null;var n=Math.round(+v);return isFinite(n)?Math.max(0,n):null;}
 function fillForm(){fillForm0();rxReset();rxUpd();}
 function fillForm0(){formDate=shownDate;fReg0=JSON.parse(JSON.stringify(loadShop().rate||{}));fRegLast=JSON.parse(JSON.stringify(fReg0));rxGone={};var c=cur(),L=curLimit();fBase=formStr(c,L);fHas=!!dayE(shownDate);$('shop-add').hidden=true;$('shop-bulk').hidden=true;FF.forEach(function(x){setF(x[0],fBase[x[1]]);delete $(x[0]).dataset.bad;});formArmSig=null;$('bud-save').textContent='この金額にする';totHint();
@@ -597,7 +597,7 @@ function readForm(d,src,tot){var c=[chkNum(src.lim,'used','上限'),chkNum(src.u
  for(var i=0;i<c.length;i++)if(c[i].err)return {err:c[i].err};
  var e=blankE(d);e.memo=String(src.memo||'').trim().slice(0,30);e.shop=src.shop==='__new'||src.shop==='__bulk'?'':shopNm(src.shop);e.chance=String(src.chance)==='1';e.used=c[1].v||0;e.cm=c[2].v;e.cu=c[3].v;
  if(e.cm==null&&e.cu==null&&tot!=null)e.coin=tot;fixCoin(e);e.rate=c[4].v;e.profit=calcProfit(e);return {e:e,limit:c[0].v,rate:e.rate};}
-var formArmDay=null;
+var formArmDay=null,shopMv=null;
 function doSave(d){reloadAll();var er0=$('bud-err'),src={};
  if(updBudBad()){$('bud-day').hidden=true;try{$('bud-bad').scrollIntoView({block:'center'});}catch(x){}return;}
  if(fBase&&d!==formDate){var now2=formStr(cur(d),limFor(d)),tgt=dayE(d),conf2=[];
@@ -612,6 +612,7 @@ function doSave(d){reloadAll();var er0=$('bud-err'),src={};
  var f=readForm(d,src,tot);if(f.err){er0.textContent=f.err;er0.hidden=false;return;}if(hasX(le)){f.e.xc=le.xc;f.e.xy=le.xy;f.e.profit=calcProfit(f.e);}
  // お店の登録レート：保存する日のお店で確かめる。登録を変えるのは、そのお店とその値に印をつけたときだけ
  var rsh=f.e.shop,S0=loadShop();shopSt=S0;rxSeen();var rreg=rsh&&S0.rate[rsh]>0?S0.rate[rsh]:null,rxNote='',rx0=rxK;if(rxK&&rxK.shop===rsh&&rxK.reg!==rreg){rxNote='（「'+rsh+'」の登録が'+(rxK.reg?rxK.reg+'円':'なし')+'から'+(rreg?rreg+'円':'なし')+'に変わっていたので、「登録も変える」の印は外した。登録も変えるなら、もう一度印をつけてね）';rxK=null;$('bud-rxk').checked=false;rxOk=null;}
+ if(fBase&&fDirty('shop')&&hasX(le)&&(le.shop||'')!==f.e.shop){var msg=JSON.stringify([d,le.shop,f.e.shop]);if(shopMv!==msg){shopMv=msg;er0.textContent=dlab(d)+'の記録のお店を'+(le.shop?'「'+le.shop+'」':'なし')+'から'+(f.e.shop?'「'+f.e.shop+'」':'なし')+'に変える。交換した記録（'+nf(le.xc)+'枚・'+yen(le.xy)+'）も'+(f.e.shop?'「'+f.e.shop+'」':'お店なし')+'の分になる。よければ、もう一度押してね。';er0.hidden=false;$('bud-day').hidden=true;try{er0.scrollIntoView({block:'center'});}catch(x){}return;}}shopMv=null;
  var rmis=!!rreg&&f.e.rate>0&&f.e.rate!==rreg,rkF=rmis&&!!rxK&&rxK.shop===rsh&&rxK.val===f.e.rate&&rxK.reg===rreg;
  // 印だけの入力で、その印が使えないときは何も保存しない（保存したと出さない）
  if(fBase&&rx0&&!rkF&&!FF.some(function(x){return fDirty(x[1]);})){var why=!rsh?dlab(d)+'の分はお店が選ばれていない':rx0.shop!==rsh?dlab(d)+'の分はお店が違う':rx0.reg!==rreg?'登録が'+(rx0.reg?rx0.reg+'円':'なし')+'から'+(rreg?rreg+'円':'なし')+'に変わった':dlab(d)+'の分はレートが違う';
@@ -656,22 +657,25 @@ function lxRead(){var rc=$('lx-c').value,ry=$('lx-y').value,m=(badIn('lx-c')?'�
 function lxShow(){var o=$('lx-out'),x=lxRead();if(x.err){o.hidden=true;return;}var d=lxDay||today(),e=cur(d),pf=x.y-(e.used||0);if(hasX(e)){o.textContent=(d!==today()?dlab(d)+'は':'今日は')+'もう '+nf(e.xc)+'枚・'+yen(e.xy)+' を記録してある。保存すると、追加か訂正かを聞く（追加なら収支 '+sgn(e.xy+x.y-(e.used||0))+'、訂正なら収支 '+sgn(pf)+'）';o.hidden=false;return;}o.textContent=(d!==today()?dlab(d)+'の':'今日の')+'収支 '+sgn(pf)+'（受け取った '+yen(x.y)+' − 使った '+yen(e.used||0)+'）'+(e.coin!=null&&e.coin!==x.c?'。持ちメダルの記録は'+nf(e.coin)+'枚で、交換する枚数と'+nf(Math.abs(e.coin-x.c))+'枚違う（'+(e.coin>x.c?'交換しない分は収支に入れない':'数字を確かめてね')+'）':'');o.hidden=false;}
 ['lx-c','lx-y'].forEach(function(id){$(id).addEventListener('input',function(){$('lx-err').hidden=true;$('lx-day').hidden=true;lxBoxHide();lxThen=0;lxTiny=null;if(!lxHas()){lxDay=null;lxBase=null;}else if(!lxDay){lxDay=today();lxBase=xSig(cur(lxDay));}lxShow();updLeaveAsk();leaveSum();});});
 function lxClear(){$('lx-c').value='';$('lx-y').value='';$('lx-out').hidden=true;$('lx-err').hidden=true;$('lx-day').hidden=true;lxBoxHide();lxDay=null;lxBase=null;lxTiny=null;}
+// 交換結果を直したとき：その日のレートやお店の登録が、前の交換から入れた値のままなら新しい値にする
+function xShopFix(shop,oR,nR){if(!shop||!oR||!nR||oR===nR)return false;var S=loadShop();if(S.auto[shop]===oR&&S.rate[shop]===oR){S.rate[shop]=nR;S.auto[shop]=nR;if(jset(SKEY,S)){shopSt=S;return true;}}return false;}
+function cSig(e){return xSig(e)+'|'+(e.used||0)+'|'+(e.shop||'');}
 function lxBoxHide(){$('lx-ex').hidden=true;$('lx-go').parentNode.hidden=false;}
 function lxBox(d,x,e,note){var bx=$('lx-ex'),gone=d===lxDay&&!!lxBase&&!hasX(e),chg=d===lxDay&&lxBase!=null&&xSig(e)!==lxBase,u=e.used||0,bp=(lxBase||'').split('/');
- $('lx-ext').textContent=(note?note+'。':'')+(gone?'別の画面で、'+dlab(d)+'の交換結果が消されているよ':chg?'別の画面で、'+dlab(d)+'の交換結果が変わったよ':(d===today()?'今日':dlab(d))+'の交換結果は、もう記録してある');
+ $('lx-ext').textContent=(note?note+'。':'')+(gone?'別の画面で、'+dlab(d)+'の交換結果が消されているよ':chg?'別の画面で、'+dlab(d)+'の交換結果が変わったよ':dlab(d)+'の交換結果は、もう記録してある');
  $('lx-exn').textContent=(gone?'消される前の記録：'+nf(+bp[0])+'枚・'+yen(+bp[1]):'保存されている記録：'+nf(e.xc)+'枚・'+yen(e.xy)+'（収支 '+sgn(e.xy-u)+'）')+'。この画面の入力：'+nf(x.c)+'枚・'+yen(x.y)+'。使った額は '+yen(u)+'。押す前に、それぞれの収支を見てね。';
  var ad=$('lx-x-add'),rp=$('lx-x-rep'),kp=$('lx-x-keep');ad.hidden=!hasX(e);if(hasX(e))ad.textContent='追加で交換した → 合計 '+nf(e.xc+x.c)+'枚・'+yen(e.xy+x.y)+'、収支 '+sgn(e.xy+x.y-u);
  rp.textContent=(hasX(e)?'前の記録を訂正する → '+nf(x.c)+'枚・'+yen(x.y):'この入力を保存する')+'、収支 '+sgn(x.y-u);
  kp.hidden=!(chg||gone);kp.textContent=gone?'消したままにする（この画面の入力は消す）':'保存されている記録を残す → 収支 '+(hasX(e)?sgn(e.xy-u):'')+'（この画面の入力は消す）';
- bx.dataset.d=d;bx.dataset.sig=xSig(e);bx.dataset.inp=x.c+'/'+x.y;$('lx-go').parentNode.hidden=true;$('lx-out').hidden=true;bx.hidden=false;try{bx.scrollIntoView({block:'center'});}catch(z){}}
+ bx.dataset.d=d;bx.dataset.sig=cSig(e);bx.dataset.inp=x.c+'/'+x.y;$('lx-go').parentNode.hidden=true;$('lx-out').hidden=true;bx.hidden=false;try{bx.scrollIntoView({block:'center'});}catch(z){}}
 function lxSave(d,mode){var er=$('lx-err'),x=lxRead(),bx=$('lx-ex');er.hidden=true;$('lx-day').hidden=true;if(x.err){lxBoxHide();er.textContent=x.err;er.hidden=false;return false;}reloadAll();var e=cur(d);
- if(mode){if(bx.dataset.d!==d||bx.dataset.sig!==xSig(e)||bx.dataset.inp!==x.c+'/'+x.y){lxBox(d,x,e,'確認している間に、別の画面で記録が変わった。最新の金額でもう一度確かめてね');return false;}}
+ if(mode){if(bx.dataset.d!==d||bx.dataset.sig!==cSig(e)||bx.dataset.inp!==x.c+'/'+x.y){lxBox(d,x,e,'確認している間に、別の画面で記録が変わった。最新の金額でもう一度確かめてね');return false;}}
  else if(hasX(e)||(d===lxDay&&!!lxBase)){lxBox(d,x,e);return false;}
  lxBoxHide();var oR=hasX(e)?vRate(e.xy/e.xc):null;
  if(mode==='add'&&hasX(e)){var k2=chkX(String(e.xc+x.c),String(e.xy+x.y));if(k2.err){er.textContent='合計すると'+k2.err.replace(/^交換した枚数と受け取った額だと/,'');er.hidden=false;return false;}e.xc=k2.c;e.xy=k2.y;}else{e.xc=x.c;e.xy=x.y;}
  var nR=vRate(e.xy/e.xc),dayFix=!!oR&&!!nR&&e.rate===oR&&nR!==oR;if(dayFix)e.rate=nR;else if(!(e.rate>0)&&nR)e.rate=nR;e.profit=calcProfit(e);
  if(!commit(withDay(e))){er.textContent=MSG_FAIL;er.hidden=false;return false;}lxClear();hideStop();renderMoney();renderLedger();
- var rk=null,rfix=false;if(e.shop&&nR){var S=loadShop();if(oR&&S.auto[e.shop]===oR&&S.rate[e.shop]===oR&&nR!==oR){S.rate[e.shop]=nR;S.auto[e.shop]=nR;if(jset(SKEY,S)){shopSt=S;rfix=true;}}else{rk=shopRateKeep({shop:e.shop,rate:nR},false);if(rk===true){var S2=loadShop();S2.auto[e.shop]=nR;if(jset(SKEY,S2))shopSt=S2;}}}renderShops();leaveSum();
+ var rk=null,rfix=false;if(e.shop&&nR){if(xShopFix(e.shop,oR,nR))rfix=true;else{rk=shopRateKeep({shop:e.shop,rate:nR},false);if(rk===true){var S2=loadShop();S2.auto[e.shop]=nR;if(jset(SKEY,S2))shopSt=S2;}}}renderShops();leaveSum();
  toast((d===today()?'記録した。今日の収支 ':dlab(d)+'の分として記録した。収支 ')+sgn(e.profit)+(rk===true?'。「'+e.shop+'」のレートとしても覚えた（1枚'+nR+'円）':rfix?'。「'+e.shop+'」のレートも1枚'+nR+'円に直した（前の交換から覚えたレートだったので）':dayFix?'。この日のレートも1枚'+nR+'円に直した':''));var k=$('leave-keep');if(k){try{k.scrollIntoView({block:'center'});}catch(z){}}if(lxThen){lxThen=0;leaveKeep();}return true;}
 function lxGo(){var er=$('lx-err'),x=lxRead();er.hidden=true;if(x.err){er.textContent=x.err;er.hidden=false;return false;}var t=today(),d=lxDay||t;
  if(x.y<x.c){var ts=x.c+'/'+x.y;if(lxTiny!==ts){lxTiny=ts;er.textContent='交換した枚数（'+nf(x.c)+'枚）より受け取った額（'+yen(x.y)+'）のほうが小さい。数字を入れる場所は合ってる？このままでよければ、もう一度「保存する」を押してね';er.hidden=false;return false;}}
@@ -683,7 +687,7 @@ $('lx-d-new').addEventListener('click',function(){lxSave(today());});
 $('lx-d-no').addEventListener('click',function(){$('lx-day').hidden=true;lxThen=0;$('lx-c').focus();});
 $('lx-x-add').addEventListener('click',function(){var d=$('lx-ex').dataset.d;if(d)lxSave(d,'add');});
 $('lx-x-rep').addEventListener('click',function(){var d=$('lx-ex').dataset.d;if(d)lxSave(d,'rep');});
-$('lx-x-keep').addEventListener('click',function(){lxClear();leaveSum();toast('保存されている記録を残した（この画面の入力は消した）');if(lxThen){lxThen=0;leaveKeep();}});
+$('lx-x-keep').addEventListener('click',function(){var bx=$('lx-ex'),d=bx.dataset.d;reloadAll();var x=lxRead();if(d&&!x.err&&cSig(cur(d))!==bx.dataset.sig){lxBox(d,x,cur(d),'確認している間に、別の画面で記録が変わった。最新の金額でもう一度確かめてね');return;}lxClear();leaveSum();toast('保存されている記録を残した（この画面の入力は消した）');if(lxThen){lxThen=0;leaveKeep();}});
 $('lx-x-no').addEventListener('click',function(){lxBoxHide();lxThen=0;lxShow();$('lx-c').focus();});
 $('bend-unk').addEventListener('click',function(){ns.unk=1;persist();render();});
 $('unk-st').addEventListener('click',function(){snap();goStep('st');persist();render();toast('連チャン中（ST）にした');});
@@ -724,7 +728,7 @@ function rxUpd(){var w0=rxDirty();rxUpd0();if(rxDirty()!==w0){updDraftUI();if(ty
 var fRegLast={};
 function rxSeen(){var R=loadShop().rate||{};if(fBase)Object.keys(fRegLast).forEach(function(k){if(fRegLast[k]>0&&!(R[k]>0))rxGone[k]=1;});fRegLast=JSON.parse(JSON.stringify(R));}
 function rxUpd0(){rxSeen();var box=$('bud-rx');if(!box)return;var sh=fVal('shop'),reg=shopRegRate(sh);if(fBase&&sh&&!reg&&fReg0[sh]>0)rxGone[sh]=1;if(rxK&&rxK.shop===sh&&rxK.reg!==reg){var o=rxK.reg;if(o&&!reg)rxGone[sh]=1;rxK=null;rxSig=null;$('bud-rxk').checked=false;toast('「'+sh+'」の登録が'+(o?o+'円':'なし')+'から'+(reg?reg+'円':'なし')+'に変わったので、「登録も変える」の印を外した');}var cur=fVal('rate'),bad=badIn('bud-rate'),show=!!reg&&!bad&&cur!==''&&isFinite(+cur)&&+cur>0&&+cur!==reg;var sig=show?JSON.stringify([sh,reg,cur]):null;if(sig!==rxSig){rxSig=sig;rxK=null;$('bud-rxk').checked=false;}box.hidden=!show;if(!show)return;$('bud-rxt').textContent='「'+sh+'」の登録は1枚'+reg+'円。この日のレートの欄は'+cur+'円になっている。';$('bud-rxu').textContent=reg+'円にする';$('bud-rxkt').textContent='「'+sh+'」の登録も'+cur+'円に変える';}
-function shopRateFill(n){var cur=fVal('rate'),auto=rateAuto&&!badIn('bud-rate');var r=n&&n!=='__new'&&n!=='__bulk'?shopRate(n):null;
+function shopRateFill(n){var cur=fVal('rate'),auto=(rateAuto||(!!fBase&&!fDirty('rate')))&&!badIn('bud-rate');var r=n&&n!=='__new'&&n!=='__bulk'?shopRate(n):null;
  if((cur!==''||badIn('bud-rate'))&&!auto){rxUpd();return;}
  if(!r){if(auto){$('bud-rate').value='';rateAuto=false;$('bud-set').dispatchEvent(new Event('input'));toast(n?'「'+n+'」のレートは登録がないので、レートの欄を空にした':'お店を外したので、レートの欄を空にした');}return;}
  $('bud-rate').value=String(r);rateAuto=true;$('bud-set').dispatchEvent(new Event('input'));toast('「'+n+'」のレート（1枚'+r+'円）を入れた。違ったら直してね');}
@@ -821,10 +825,10 @@ function renderLedger(){renderShops();var el=$('ledlist');el.innerHTML='';var re
     var kx=chkX(fin.xc,fin.xy);if(kx.err){wn.textContent=kx.err;wn.hidden=false;return;}
     if(kx.c&&kx.y<kx.c){var tsg=ledEdit+'|'+kx.c+'/'+kx.y;if(ledTiny!==tsg){ledTiny=tsg;wn.textContent='交換した枚数（'+nf(kx.c)+'枚）より受け取った額（'+yen(kx.y)+'）のほうが小さい。数字を入れる場所は合ってる？このままでよければ、もう一度押してね';wn.hidden=false;return;}}
     var ne={date:nd,shop:shopNm(fin.shop),chance:fin.chance==='1',memo:String(fin.memo).trim().slice(0,30),used:ck[0].v||0,cm:null,cu:null,coin:ck[1].v,rate:ck[2].v,xc:kx.c,xy:kx.y};
-    var src=fr||st.entry;if(src&&ne.coin===src.coin){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}else if(src&&ne.coin==null&&fin.coin===(frs?frs.coin:st.base.coin)&&(src.cm!=null||src.cu!=null)){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}ne.profit=calcProfit(ne);
+    var src=fr||st.entry;if(src&&ne.coin===src.coin){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}else if(src&&ne.coin==null&&fin.coin===(frs?frs.coin:st.base.coin)&&(src.cm!=null||src.cu!=null)){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}var oR=fr&&hasX(fr)?vRate(fr.xy/fr.xc):null,nR=hasX(ne)?vRate(ne.xy/ne.xc):null,dF=!!oR&&!!nR&&oR!==nR&&ne.rate===oR&&fin.rate===(frs?frs.rate:st.base.rate);if(dF)ne.rate=nR;ne.profit=calcProfit(ne);
     var od=ledEdit,nl=ledger.filter(function(x){return x.date!==od&&x.date!==nd;});if(!isEmptyE(ne))nl.push(ne);
     if(!commit(nl)){wn.textContent='保存できなかった。今の記録はそのまま。端末の空き容量を確かめて、もう一度押してね。';wn.hidden=false;return;}
-    delete ledStore[od];ledEdit=null;ledSigG=null;renderLedger();renderMoney();toast('直した');};
+    delete ledStore[od];ledEdit=null;ledSigG=null;renderLedger();var sF=xShopFix(ne.shop,oR,nR);if(sF)renderShops();renderMoney();toast('直した'+(sF?'。「'+ne.shop+'」のレートも1枚'+nR+'円に直した（前の交換から覚えたレートだったので）':dF?'。この日のレートも1枚'+nR+'円に直した':''));};
    var b2=document.createElement('button');b2.type='button';b2.textContent='やめる';b2.onclick=function(){delete ledStore[ledEdit];ledEdit=null;ledSigG=null;renderLedger();};
    var bb=document.createElement('div');bb.className='lb';bb.appendChild(b1);bb.appendChild(b2);f.appendChild(bb);r.appendChild(f);el.appendChild(r);return;}
   if(e._ghost){var gt=document.createElement('div');gt.className='lt';var gb=document.createElement('b');gb.textContent=dlab(e.date);var gs=document.createElement('span');gs.textContent='未保存・集計外（保存済みの記録はない。書きかけだけ残っている）';gt.appendChild(gb);gt.appendChild(gs);r.appendChild(gt);
