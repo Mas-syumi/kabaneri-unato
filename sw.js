@@ -1,6 +1,6 @@
 // 海門決戦 実戦ナビ Service Worker
 const P='kabaneri-unato-';
-const C=P+'v72';
+const C=P+'v73';
 const F=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png'];
 const NAV_TIMEOUT=3000;
 
