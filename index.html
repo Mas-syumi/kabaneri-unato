@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v57</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v58</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <label>今日の上限（自分で決める額、円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -525,7 +525,7 @@ function coinText(e){
  if(e.cm!=null||e.cu!=null)return '入力済みの分だけ：'+(e.cm!=null?'台 '+nf(e.cm)+'枚':'ユニット '+nf(e.cu)+'枚')+'（'+missSide(e)+'は未入力）／ 収支は未確定';
  if(e.used>0)return '持ち枚数は未入力（収支は出さない）';return null;}
 function hasMoney(c,L){return L!=null||c.used>0||c.coin!=null||c.cm!=null||c.cu!=null;}
-var pendPlus=false,stopSnap=null,fBase=null,fHas=false,formArmSig=null;
+var pendPlus=false,stopSnap=null,fBase=null,fHas=false,formArmSig=null,fReg0={},rxGone={};
 var FF=[['bud-lim','lim'],['bud-used','used'],['bud-cm','cm'],['bud-cu','cu'],['bud-rate','rate'],['bud-memo','memo'],['bud-shop','shop'],['bud-chance','chance']],FL={shop:'お店',chance:'チャンス日',lim:'上限',used:'使った額',cm:'台の枚数',cu:'ユニットの枚数',rate:'換金のレート',memo:'メモ'};
 function formStr(e,L){return {lim:L==null?'':String(L),used:String(e.used||0),cm:e.cm==null?'':String(e.cm),cu:e.cu==null?'':String(e.cu),rate:e.rate==null?'':String(e.rate),memo:e.memo||'',shop:e.shop||'',chance:e.chance?'1':''};}
 function fId(k){for(var i=0;i<FF.length;i++)if(FF[i][1]===k)return FF[i][0];}
@@ -583,7 +583,7 @@ function renderMoney(){if(shownDate!==today()){shownDate=today();hideStop();}if(
  var bm=$('bud-msg'),ov=L!=null&&c.used>L;bm.hidden=!(L!=null&&c.used>=L);bm.classList.toggle('over',ov);bm.textContent=ov?'決めた上限を '+yen(c.used-L)+' 超えている':'決めた上限に届いたよ';var nl=$('navlim');nl.hidden=bm.hidden;nl.textContent=bm.hidden?'':(ov?'決めた上限を '+yen(c.used-L)+' 超えている（上限 '+yen(L)+'／使った '+yen(c.used)+'）':'決めた上限に届いたよ（上限 '+yen(L)+'／使った '+yen(c.used)+'）');if(typeof calc==='function')leaveSum();if(typeof updMat==='function'&&typeof rule!=='undefined')updMat();}
 function nz(v){if(v==='')return null;var n=Math.round(+v);return isFinite(n)?Math.max(0,n):null;}
 function fillForm(){fillForm0();rxReset();rxUpd();}
-function fillForm0(){formDate=shownDate;var c=cur(),L=curLimit();fBase=formStr(c,L);fHas=!!dayE(shownDate);$('shop-add').hidden=true;$('shop-bulk').hidden=true;FF.forEach(function(x){setF(x[0],fBase[x[1]]);delete $(x[0]).dataset.bad;});formArmSig=null;$('bud-save').textContent='この金額にする';totHint();
+function fillForm0(){formDate=shownDate;fReg0=JSON.parse(JSON.stringify(loadShop().rate||{}));rxGone={};var c=cur(),L=curLimit();fBase=formStr(c,L);fHas=!!dayE(shownDate);$('shop-add').hidden=true;$('shop-bulk').hidden=true;FF.forEach(function(x){setF(x[0],fBase[x[1]]);delete $(x[0]).dataset.bad;});formArmSig=null;$('bud-save').textContent='この金額にする';totHint();
  $('bud-err').hidden=true;$('bud-day').hidden=true;updBudBad();}
 function readForm(d,src,tot){var c=[chkNum(src.lim,'used','上限'),chkNum(src.used,'used','使った額'),chkNum(src.cm,'coin','台の枚数'),chkNum(src.cu,'coin','ユニットの枚数'),chkNum(src.rate,'rate','換金のレート')];
  for(var i=0;i<c.length;i++)if(c[i].err)return {err:c[i].err};
@@ -603,14 +603,20 @@ function doSave(d){reloadAll();var er0=$('bud-err'),src={};
  var le=dayE(d),tot=(String(src.cm)===''&&String(src.cu)===''&&le&&le.coin!=null&&le.cm==null&&le.cu==null)?le.coin:null;
  var f=readForm(d,src,tot);if(f.err){er0.textContent=f.err;er0.hidden=false;return;}
  // お店の登録レート：保存する日のお店で確かめる。登録を変えるのは、そのお店とその値に印をつけたときだけ
- var rsh=f.e.shop,S0=loadShop();shopSt=S0;var rreg=rsh&&S0.rate[rsh]>0?S0.rate[rsh]:null,rxNote='';if(rxK&&rxK.shop===rsh&&rxK.reg!==rreg){rxNote='（「'+rsh+'」の登録が'+(rxK.reg?rxK.reg+'円':'なし')+'から'+(rreg?rreg+'円':'なし')+'に変わっていたので、「登録も変える」の印は外した。登録も変えるなら、もう一度印をつけてね）';rxK=null;$('bud-rxk').checked=false;rxOk=null;}
+ var rsh=f.e.shop,S0=loadShop();shopSt=S0;var rreg=rsh&&S0.rate[rsh]>0?S0.rate[rsh]:null,rxNote='',rx0=rxK;if(rxK&&rxK.shop===rsh&&rxK.reg!==rreg){rxNote='（「'+rsh+'」の登録が'+(rxK.reg?rxK.reg+'円':'なし')+'から'+(rreg?rreg+'円':'なし')+'に変わっていたので、「登録も変える」の印は外した。登録も変えるなら、もう一度印をつけてね）';rxK=null;$('bud-rxk').checked=false;rxOk=null;}
  var rmis=!!rreg&&f.e.rate>0&&f.e.rate!==rreg,rkF=rmis&&!!rxK&&rxK.shop===rsh&&rxK.val===f.e.rate&&rxK.reg===rreg;
+ // 印だけの入力で、その印が使えないときは何も保存しない（保存したと出さない）
+ if(fBase&&rx0&&!rkF&&!FF.some(function(x){return fDirty(x[1]);})){var why=rx0.shop!==rsh?'印をつけた「'+rx0.shop+'」は、'+dlab(d)+'の分のお店（'+(rsh?'「'+rsh+'」':'選んでいない')+'）と違うので、「'+rx0.shop+'」の登録レートは変えていない':rx0.reg!==rreg?'「'+rsh+'」の登録が'+(rx0.reg?rx0.reg+'円':'なし')+'から'+(rreg?rreg+'円':'なし')+'に変わっていたので、登録レートは変えていない':'「'+rsh+'」の登録レートは変えていない（'+dlab(d)+'の分のレートが、印をつけたときの'+rx0.val+'円と違う）';
+  formDate=null;formTotal=null;fBase=null;formArmSig=null;formArmDay=null;$('bud-day').hidden=true;er0.hidden=true;$('bud-save').textContent='この金額にする';rxReset();$('bud-set').open=false;renderMoney();renderLedger();try{$('budget').scrollIntoView({block:'start'});}catch(x){}
+  toast(why+'。ほかに保存する入力もなかったので、何も保存していない');return;}
+ // 入力中に登録が消されたお店は、この日のレートで登録し直さない
+ var rgone=!rreg&&!!rsh&&(fReg0[rsh]>0||!!rxGone[rsh]||(!!rx0&&rx0.shop===rsh&&rx0.reg>0));
  if(rmis&&!rkF&&(rxNote||fDirty('shop')||fDirty('rate')||!fBase)){var rs=JSON.stringify([d,rsh,rreg,f.e.rate]);if(rxOk!==rs){rxOk=rs;er0.dataset.rx='1';er0.textContent=dlab(d)+'の分は「'+rsh+'」で1枚'+f.e.rate+'円として保存する。「'+rsh+'」の登録は1枚'+rreg+'円のまま変えない'+rxNote+(rxK&&rxK.shop!==rsh?'（「'+rxK.shop+'」の登録を変える印は、この日のお店と違うので使わない）':'')+'。このままでよければ、もう一度押してね。';er0.hidden=false;$('bud-day').hidden=true;try{er0.scrollIntoView({block:'center'});}catch(x){}return;}}
  hideStop();var old=dayE(d),ds=d===today()?{date:d,limit:f.limit,rate:f.rate}:null;
  if(!commit(withDay(f.e),ds)){er0.textContent=MSG_FAIL;er0.hidden=false;$('bud-day').hidden=true;toast('保存できなかった');return;}
  $('bud-day').hidden=true;er0.hidden=true;formDate=null;formTotal=null;fBase=null;formArmSig=null;formArmDay=null;$('bud-save').textContent='この金額にする';$('bud-set').open=false;renderMoney();renderLedger();try{$('budget').scrollIntoView({block:'start'});}catch(x){}
- var rkr=shopRateKeep(f.e,rkF);rxReset();rxUpd();renderShops();
- toast((d===today()?'この端末に保存した':(dlab(d)+'の分として保存した'))+(rkr===false?'。ただ「'+f.e.shop+'」の登録レートは変えられなかった（端末の空き容量を確かめて、お店の一覧で直してね）':rkr===true&&rkF?'。「'+f.e.shop+'」の登録も1枚'+f.e.rate+'円にした':''));
+ var rkr=rgone&&f.e.rate>0?'gone':shopRateKeep(f.e,rkF);rxReset();rxUpd();renderShops();
+ toast((d===today()?'この端末に保存した':(dlab(d)+'の分として保存した'))+(rkr===false?'。ただ「'+f.e.shop+'」の登録レートは変えられなかった（端末の空き容量を確かめて、お店の一覧で直してね）':rkr===true&&rkF?'。「'+f.e.shop+'」の登録も1枚'+f.e.rate+'円にした':rkr==='gone'?'。「'+f.e.shop+'」の登録レートは入力中に消されていたので、登録し直さずに'+dlab(d)+'の分だけ保存した（登録するなら収支タブの「お店ごとの記録」で）':''));
  if(d===today()&&f.e.coin!=null&&f.e.coin!==(old?old.coin:null))showStop(f.e.coin===0?'zero':'coin');}
 $('bud-rate').addEventListener('input',function(){rateAuto=false;});
 $('bud-rxu').addEventListener('click',function(){var r=shopRegRate(fVal('shop'));if(!r)return;$('bud-rate').value=String(r);rateAuto=true;delete $('bud-rate').dataset.bad;$('bud-set').dispatchEvent(new Event('input'));toast('レートを1枚'+r+'円にした');});
@@ -664,7 +670,8 @@ var rateAuto=false;// レートの欄の値を、お店の登録から自動で�
 function shopRegRate(n){var S=shopSt||loadShop();return n&&n!=='__new'&&n!=='__bulk'&&S.rate[n]>0?S.rate[n]:null;}
 var rxSig=null,rxOk=null,rxK=null;
 function rxReset(){rxSig=null;rxOk=null;rxK=null;var k=$('bud-rxk');if(k)k.checked=false;var e0=$('bud-err');if(e0&&e0.dataset.rx){delete e0.dataset.rx;e0.hidden=true;}}
-function rxUpd(){var box=$('bud-rx');if(!box)return;var sh=fVal('shop'),reg=shopRegRate(sh);if(rxK&&rxK.shop===sh&&rxK.reg!==reg){var o=rxK.reg;rxK=null;rxSig=null;$('bud-rxk').checked=false;toast('「'+sh+'」の登録が'+(o?o+'円':'なし')+'から'+(reg?reg+'円':'なし')+'に変わったので、「登録も変える」の印を外した');}var cur=fVal('rate'),bad=badIn('bud-rate'),show=!!reg&&!bad&&cur!==''&&isFinite(+cur)&&+cur>0&&+cur!==reg;var sig=show?JSON.stringify([sh,reg,cur]):null;if(sig!==rxSig){rxSig=sig;rxK=null;$('bud-rxk').checked=false;}box.hidden=!show;if(!show)return;$('bud-rxt').textContent='「'+sh+'」の登録は1枚'+reg+'円。この日のレートの欄は'+cur+'円になっている。';$('bud-rxu').textContent=reg+'円にする';$('bud-rxkt').textContent='「'+sh+'」の登録も'+cur+'円に変える';}
+function rxUpd(){var w0=rxDirty();rxUpd0();if(rxDirty()!==w0){updDraftUI();if(typeof calc==='function')leaveSum();}}
+function rxUpd0(){var box=$('bud-rx');if(!box)return;var sh=fVal('shop'),reg=shopRegRate(sh);if(fBase&&sh&&!reg&&fReg0[sh]>0)rxGone[sh]=1;if(rxK&&rxK.shop===sh&&rxK.reg!==reg){var o=rxK.reg;if(o&&!reg)rxGone[sh]=1;rxK=null;rxSig=null;$('bud-rxk').checked=false;toast('「'+sh+'」の登録が'+(o?o+'円':'なし')+'から'+(reg?reg+'円':'なし')+'に変わったので、「登録も変える」の印を外した');}var cur=fVal('rate'),bad=badIn('bud-rate'),show=!!reg&&!bad&&cur!==''&&isFinite(+cur)&&+cur>0&&+cur!==reg;var sig=show?JSON.stringify([sh,reg,cur]):null;if(sig!==rxSig){rxSig=sig;rxK=null;$('bud-rxk').checked=false;}box.hidden=!show;if(!show)return;$('bud-rxt').textContent='「'+sh+'」の登録は1枚'+reg+'円。この日のレートの欄は'+cur+'円になっている。';$('bud-rxu').textContent=reg+'円にする';$('bud-rxkt').textContent='「'+sh+'」の登録も'+cur+'円に変える';}
 function shopRateFill(n){var cur=fVal('rate'),auto=rateAuto&&!badIn('bud-rate');var r=n&&n!=='__new'&&n!=='__bulk'?shopRate(n):null;
  if((cur!==''||badIn('bud-rate'))&&!auto){rxUpd();return;}
  if(!r){if(auto){$('bud-rate').value='';rateAuto=false;$('bud-set').dispatchEvent(new Event('input'));toast(n?'「'+n+'」のレートは登録がないので、レートの欄を空にした':'お店を外したので、レートの欄を空にした');}return;}
@@ -1021,7 +1028,7 @@ function reloadState(){var a=jget(KEY);hist=Array.isArray(a)?a.filter(function(x
  render();renderPicks();renderCounter();renderMoney();renderLedger();}
 var roDraft=null;
 function stashDraft(){var d={};
- if(formDirty()){var v={},bd={},ch=[];FF.forEach(function(x){bd[x[1]]=badIn(x[0]);v[x[1]]=bd[x[1]]?'':$(x[0]).value;if(fDirty(x[1]))ch.push(FL[x[1]]+(bd[x[1]]?'（入力が途中）':''));});if(rxDirty())ch.push('お店の登録も変える印');d.money={date:formDate,base:JSON.parse(JSON.stringify(fBase)),has:fHas,vals:v,bad:bd,ch:ch};}
+ if(formDirty()){var v={},bd={},ch=[];FF.forEach(function(x){bd[x[1]]=badIn(x[0]);v[x[1]]=bd[x[1]]?'':$(x[0]).value;if(fDirty(x[1]))ch.push(FL[x[1]]+(bd[x[1]]?'（入力が途中）':''));});if(rxDirty())ch.push('お店の登録も変える印');d.money={date:formDate,base:JSON.parse(JSON.stringify(fBase)),has:fHas,vals:v,bad:bd,ch:ch,rx:rxDirty()&&rxK?JSON.parse(JSON.stringify(rxK)):null,reg0:JSON.parse(JSON.stringify(fReg0)),gone:JSON.parse(JSON.stringify(rxGone))};}
  if(ledHasDraft())d.led={edit:ledEdit,store:JSON.parse(JSON.stringify(ledStore))};
  if(d.money||d.led)roDraft=d;$('ro-draft').hidden=!roDraft;}
 function showDraftBar(){var b=$('draftbar');if(!roDraft){b.hidden=true;return;}var t=[];if(roDraft.money)t.push('今日の利用状況の入力欄（'+dlab(roDraft.money.date)+'の分。書きかけ：'+roDraft.money.ch.join('・')+'）');if(roDraft.led)t.push('日ごとの記録の「直す」（'+Object.keys(roDraft.led.store).filter(function(k){return roDraft.led.store[k].draft;}).map(dlab).join('・')+'）');
@@ -1037,10 +1044,12 @@ document.addEventListener('click',roBlock,true);document.addEventListener('input
 window.addEventListener('storage',function(ev){if(ev.key===OKEY||ev.key===null){if(!canWrite()&&!roMode)setRO(true);return;}if(roMode&&ev.key&&ev.key.indexOf('kabaneri-unato-')===0&&ev.key!==TKEY)reloadState();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!canWrite()&&!roMode)setRO(true);});
 $('ro-take').addEventListener('click',function(){if(!claim()){$('ro-fail').hidden=false;toast('切り替えられなかった。記録は変わっていない');return;}$('ro-fail').hidden=true;setRO(false);reloadState();toast('この画面で続ける。最新の記録を読み直した');window.scrollTo(0,0);showDraftBar();});
-$('draft-use').addEventListener('click',function(){var d=roDraft;roDraft=null;$('draftbar').hidden=true;$('ro-draft').hidden=true;if(!d)return;
- if(d.money){$('bud-set').open=true;fillForm();formDate=d.money.date;fBase=d.money.base;fHas=d.money.has;FF.forEach(function(x){var el=$(x[0]);setF(x[0],d.money.vals[x[1]]);if(d.money.bad&&d.money.bad[x[1]])el.dataset.bad='1';else delete el.dataset.bad;});totHint();renderMoney();updBudBad();try{$('budget').scrollIntoView({block:'start'});}catch(e){}}
+$('draft-use').addEventListener('click',function(){var d=roDraft,rxm='';roDraft=null;$('draftbar').hidden=true;$('ro-draft').hidden=true;if(!d)return;
+ if(d.money){$('bud-set').open=true;fillForm();formDate=d.money.date;fBase=d.money.base;fHas=d.money.has;FF.forEach(function(x){var el=$(x[0]);setF(x[0],d.money.vals[x[1]]);if(d.money.bad&&d.money.bad[x[1]])el.dataset.bad='1';else delete el.dataset.bad;});fReg0=d.money.reg0||fReg0;rxGone=d.money.gone||{};totHint();rxUpd();
+  if(d.money.rx){var r0=d.money.rx,sh=fVal('shop'),rg=shopRegRate(sh);if(r0.shop===sh&&r0.reg===rg&&+fVal('rate')===r0.val&&!$('bud-rx').hidden){rxK=r0;$('bud-rxk').checked=true;}else rxm='。'+(r0.reg!==rg?'「'+r0.shop+'」の登録が'+(r0.reg?r0.reg+'円':'なし')+'から'+(rg?rg+'円':'なし')+'に変わっていたので、':'入力の内容が印をつけたときと違うので、')+'「登録も変える」の印は戻さなかった。登録も変えるなら、もう一度印をつけてね';}
+  renderMoney();updBudBad();try{$('budget').scrollIntoView({block:'start'});}catch(e){}}
  if(d.led){ledClear();ledStore=d.led.store;ledEdit=d.led.edit&&ledStore[d.led.edit]?d.led.edit:Object.keys(ledStore).filter(function(k){return ledStore[k].draft;})[0]||null;renderLedger();if(!d.money){view('money');setTimeout(function(){try{$('ledger').scrollIntoView({block:'start'});}catch(e){}},0);}}
- toast('書きかけを戻した');});
+ toast('書きかけを戻した'+rxm);});
 $('draft-drop').addEventListener('click',function(){roDraft=null;$('draftbar').hidden=true;$('ro-draft').hidden=true;toast('保存済みの内容を使う');});
 if(!claim()&&!canWrite())setRO(true);
 view('nav');doc('list');render();
