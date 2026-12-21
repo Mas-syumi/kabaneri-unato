@@ -361,11 +361,12 @@ var navDraftShow=false;
 function sceneOf(){var st=ns&&ns.step;return st==='start'?'start':st==='pick'?'pick':st==='leave'?'leave':'play';}
 function applyScene(){if(typeof ns!=='object'||!ns||!$('budget'))return;var sc=sceneOf();document.body.setAttribute('data-scene',sc);
  var c=null,L=null,E=null;try{c=cur();L=curLimit();E=qsCurE();}catch(x){}var money=!!c&&(hasMoney(c,L)||!!E);
- var bs=$('bud-set').open,rb=$('rulebox').open,fd=bs&&typeof formDirty==='function'&&formDirty();if(!fd)navDraftShow=false;var formHere=bs&&(sc!=='start'||navDraftShow);
- var nd=$('navdraft');nd.hidden=!(fd&&!formHere);if(!nd.hidden){var dt=drafts().filter(function(d){return d.w==='top';})[0];$('navdraft-t').textContent='保存していない入力がある'+(dt?'（'+dt.f.join('、')+'）':'')+'。まだ保存されていないよ';}
+ var bs=$('bud-set').open,rb=$('rulebox').open,fd=bs&&typeof formDirty==='function'&&formDirty();if(!bs)navDraftShow=false;var formHere=bs&&(sc!=='start'||navDraftShow);
+ var nd=$('navdraft');nd.hidden=!(fd&&!formHere);if(!nd.hidden){var dt=drafts().filter(function(d){return d.w==='top';})[0];$('navdraft-drop').textContent=$('bud-drop').dataset.arm?$('bud-drop').textContent:'入力をやめる（保存しない）';$('navdraft-t').textContent='保存していない入力がある'+(dt?'（'+dt.f.join('、')+'）':'')+'。まだ保存されていないよ';}
  var showLine=sc==='play'||sc==='leave'||(sc==='pick'&&money);$('bud-show').hidden=!showLine;
  $('bud-plus').hidden=sc!=='play';$('leavebtn').hidden=!(sc==='play'||(sc==='pick'&&showLine));
  $('budget').hidden=!(showLine||formHere||rb||!$('bud-mig').hidden||!$('leave-ask').hidden||!$('bud-stop').hidden||!$('robar').hidden||!$('draftbar').hidden);
+qsPlace();
  var anyRec=typeof known==='function'&&known().length>0,verdict=sc==='play'&&anyRec,canUndo=typeof stack!=='undefined'&&(stack.length>0||hist.some(function(h){return D[h]||isFlow(h);}));
  $('mini').hidden=!(verdict||canUndo);$('mini').firstElementChild.hidden=!verdict;alertMix();}
 // 上限と終了予定の知らせが両方あるときは、1つの枠にまとめる
@@ -439,15 +440,18 @@ document.querySelectorAll('.dref').forEach(function(b){b.addEventListener('click
 $('diagx').addEventListener('click',function(){$('diag').hidden=true;});
 $('bud-close').addEventListener('click',function(){if(typeof formDirty==='function'&&formDirty()){toast('保存していない入力がある。「この金額にする」か「入力をやめる」を押してね');return;}$('bud-set').open=false;applyScene();});
 $('navdraft-go').addEventListener('click',function(){navDraftShow=true;applyScene();try{$('bud-set').scrollIntoView({block:'start'});}catch(e){}});
-$('navdraft-drop').addEventListener('click',function(){var b=$('bud-drop');if(b&&!b.hidden){b.click();if(b.dataset.arm){b.click();}}if(!formDirty())$('bud-set').open=false;applyScene();});
+$('navdraft-drop').addEventListener('click',function(){var b=$('bud-drop');if(b&&!b.hidden)b.click();if(!formDirty())$('bud-set').open=false;applyScene();});
+$('bud-drop').addEventListener('click',function(){setTimeout(function(){if(!formDirty()&&!$('bud-drop').dataset.arm)qsDropDraft();applyScene();},0);});
 $('bud-set').addEventListener('input',function(){setTimeout(applyScene,0);});
 $('rule-close').addEventListener('click',function(){$('rulebox').open=false;applyScene();window.scrollTo(0,0);});
 ['bud-set','rulebox'].forEach(function(id){$(id).addEventListener('toggle',function(){applyScene();});});
 // 入力欄を開いている間は、今日の予定（予算・終了予定）をその中へ移す。閉じたら最初の画面へ戻す
-function qsPlace(){var q=$('qs'),inF=$('bud-set').open&&formDate===today(),to=inF?$('qsform'):$('qshome');if(q.previousElementSibling!==to)to.parentNode.insertBefore(q,to.nextSibling);$('bud-limlab').hidden=inF&&!fDirty('lim');}
+function qsDropDraft(){qsOwnHide();qsEndDirty=false;$('qs-end').value=qsCurE()||'';$('qs-eerr').hidden=true;$('qs-err').hidden=true;qsRender();}
+function qsPlace(){var q=$('qs');if(!q)return;var was=!!q.closest('#bud-set'),inF=$('bud-set').open&&!$('budget').hidden&&formDate===today(),to=inF?$('qsform'):$('qshome');
+ if(was&&!inF&&formDate&&formDate!==today()&&(qsOwnDirty||qsEndDirty)){qsDropDraft();toast('日付が変わったので、予算・終了予定の入れかけは保存しなかった。今日の予定で入れ直してね');}if(q.previousElementSibling!==to)to.parentNode.insertBefore(q,to.nextSibling);$('bud-limlab').hidden=inF&&!fDirty('lim');}
 $('bud-set').addEventListener('toggle',qsPlace);
 // 入力欄を保存・閉じる前に、今日の予定の入れかけも保存する
-$('budget').addEventListener('click',function(e){var b=e.target.closest('#bud-save,#bud-close');if(b&&!qsFlush()){e.stopPropagation();e.preventDefault();}},true);
+$('budget').addEventListener('click',function(e){var b=e.target.closest('#bud-save,#bud-close');if(!b)return;if($('qs').closest('#bud-set')&&formDate&&formDate!==today()){if(qsOwnDirty||qsEndDirty){qsDropDraft();toast('日付が変わったので、予算・終了予定の入れかけは保存しなかった。今日の予定で入れ直してね');}return;}if(!qsFlush()){e.stopPropagation();e.preventDefault();}},true);
 (function(){var lb=$('leavebtn'),sl=$('leaveslot');if(lb&&sl){sl.parentNode.insertBefore(lb,sl.nextSibling);sl.remove();lb.textContent='帰る';lb.setAttribute('aria-label','今日はもう帰りたい（帰る前の確認へ）');}})();
 // ---- 初めての1ゲーム（座った直後の打ち方。最初の1回だけ自動で出し、あとは「打ち方を見る」から） ----
 var G1KEY='kabaneri-unato-first1-v1',g1i=0,g1First=false,g1Back='実戦ナビに戻る';
@@ -691,7 +695,7 @@ $('bud-rate').addEventListener('input',function(){rateAuto=false;});
 $('bud-rxu').addEventListener('click',function(){var r=shopRegRate(fVal('shop'));if(!r)return;$('bud-rate').value=String(r);rateAuto=true;delete $('bud-rate').dataset.bad;$('bud-set').dispatchEvent(new Event('input'));toast('レートを1枚'+r+'円にした');});
 $('bud-rxk').addEventListener('change',function(){var sh=fVal('shop');rxK=this.checked?{shop:sh,val:+fVal('rate'),reg:shopRegRate(sh)}:null;updDraftUI();});
 $('bud-set').addEventListener('input',function(ev){shopMv=null;if(ev.target&&ev.target.dataset)delete ev.target.dataset.bad;updBudBad();rxUpd();var e0=$('bud-err');if(e0.dataset.rx){delete e0.dataset.rx;e0.hidden=true;rxOk=null;}if(formArmSig){formArmSig=null;formArmDay=null;$('bud-save').textContent='この金額にする';$('bud-err').hidden=true;}if(fBase)totHint();updDraftUI();leaveSum();});
-$('bud-drop').addEventListener('click',function(){var b=$('bud-drop');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと書きかけを捨てる';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent='入力をやめる（保存しない）';}},3000);return;}delete b.dataset.arm;b.textContent='入力をやめる（保存しない）';fBase=null;fillForm();renderMoney();toast('書きかけを捨てた。保存済みの内容に戻した');});
+$('bud-drop').addEventListener('click',function(){var b=$('bud-drop');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと書きかけを捨てる';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent='入力をやめる（保存しない）';if(typeof applyScene==='function')applyScene();}},3000);return;}delete b.dataset.arm;b.textContent='入力をやめる（保存しない）';fBase=null;fillForm();renderMoney();toast('書きかけを捨てた。保存済みの内容に戻した');});
 $('bud-save').addEventListener('click',function(){if(!formArmSig&&$('bud-xc').value!==''&&$('bud-xy').value!==''&&$('bud-rate').value===''){$('bud-xgo').click();if(!$('bud-xerr').hidden)return;}if(formArmSig&&formArmDay){doSave(formArmDay);return;}var t=today(),d=formDate||t;if(d!==t){$('bud-dayt').textContent='入力している間に日付が変わった（'+dlab(d)+' → '+dlab(t)+'）。どちらの日の分として保存する？';$('bud-d-old').textContent=dlab(d)+'の分にする';$('bud-d-new').textContent=dlab(t)+'（今日）の分にする';$('bud-day').dataset.old=d;$('bud-day').hidden=false;return;}doSave(t);});
 $('bud-d-old').addEventListener('click',function(){var d=$('bud-day').dataset.old;if(d)doSave(d);});
 $('bud-d-new').addEventListener('click',function(){doSave(today());});
@@ -1178,7 +1182,7 @@ function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!
 document.querySelectorAll('#qs [data-lim]').forEach(function(b){b.addEventListener('click',function(){qsOwnHide();qsSetLim(+b.dataset.lim);});});
 $('qs-own').addEventListener('click',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;reloadAll();var L=qsCurL();$('qs-ownbox').hidden=false;$('qs-limin').value=L!=null?String(L):'';qsOwnDirty=false;qsOwnBase=L;qsOwnWarned=false;$('qs-limin').focus();});
 function qsOErr(m){var e=$('qs-oerr');e.textContent=m;e.hidden=false;try{$('qs-limin').scrollIntoView({block:'center'});}catch(x){}$('qs-limin').focus();}
-function qsOwnSave(force){$('qs-oerr').hidden=true;var k=chkNum($('qs-limin').value,'used','予算');if(k.err||!(k.v>0)){qsOErr((k.err||'予算の額を入れてね（1円以上の整数）')+'。今の予算は'+(qsCurL()!=null?' '+yen(qsCurL()):'決めていない')+'のまま');return false;}
+function qsOwnSave(force){$('qs-oerr').hidden=true;var k=chkNum($('qs-limin').value,'used','予算');if(k.err||!(k.v>0)){qsOErr((k.err||'予算の額を入れてね（1円以上の整数）')+'。'+(qsCurL()!=null?'今の予算は '+yen(qsCurL())+' のまま':'予算は決めていないまま'));return false;}
  if(!force){reloadAll();var L=qsCurL();if(L!==qsOwnBase){if(qsOwnWarned){qsOwnHide();toast('予算は'+(L!=null?' '+yen(L):'なし')+' のまま（入力した額は保存していない）');return true;}qsOwnWarned=true;qsOErr('入力している間に、別の画面で予算が'+(L!=null?' '+yen(L):'なし')+' に変わった。'+yen(k.v)+' にするなら「この額にする」を押してね。押さずに進むと、今の予算のままにする');return false;}}
  if(qsSetLim(k.v)){qsOwnHide();return true;}var er=$('qs-err');if(!er.hidden)qsOErr(er.textContent);return false;}
 $('qs-ownok').addEventListener('click',function(){qsOwnSave(true);});$('qs-limin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();reloadAll();var L=qsCurL();if(L!==qsOwnBase){qsOErr('入力している間に、別の画面で予算が'+(L!=null?' '+yen(L):'なし')+' に変わった。入力した額にするなら「この額にする」を押してね');return;}qsOwnSave(true);}});$('qs-limin').addEventListener('input',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;qsOwnDirty=true;});
