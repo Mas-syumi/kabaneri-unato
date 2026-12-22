@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v111</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v112</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -384,8 +384,10 @@ qsPlace();
 // 上限と終了予定の知らせが両方あるときは、1つの枠にまとめる
 function alertMix(){if(typeof sumRefresh==='function')sumRefresh();var nl=$('navlim'),ne=$('navend');if(!nl||!ne)return;var old=$('navlim-end');if(old)old.remove();var i=typeof endInfo==='function'?endInfo():null,on=!!i&&i.min<=15;
  if(!nl.hidden&&on){var sp=document.createElement('span');sp.id='navlim-end';sp.style.display='block';sp.textContent=endTxt(i)+'。';nl.appendChild(sp);ne.hidden=true;}else{ne.hidden=!on;}}
+// やめるか考えたいとき：ボタンが最初の画面に入るなら今の状況の下、入らなければ上（文書の位置で測る）
+function chkPlace(){var st=STEPS.check,cg=st&&st.querySelector('.chkgo'),ym=$('ymat');if(!cg||!ym||ns.step!=='check')return null;ym.parentNode.insertBefore(cg,ym.nextSibling);var y=window.scrollY,tA=!$('navlim').hidden?$('navlim'):!$('navend').hidden?$('navend'):null,cap=(tA||st.querySelector('h2')).getBoundingClientRect().top+y-8,bot=cg.getBoundingClientRect().bottom+y,room=$('bn').getBoundingClientRect().top-8;if(bot-Math.max(0,cap)<=room)return null;ym.parentNode.insertBefore(cg,ym);return {cap:cap};}
 function stepScroll(){window.scrollTo(0,0);if(!$('v-nav').classList.contains('cur'))return;var st=STEPS[ns.step];if(!st)return;try{applyScene();}catch(x){}
- if(ns.step==='check'){var cg=st.querySelector('.chkgo'),ym=$('ymat');if(cg&&ym){ym.parentNode.insertBefore(cg,ym.nextSibling);var tA=!$('navlim').hidden?$('navlim'):!$('navend').hidden?$('navend'):null,h2c=st.querySelector('h2'),cap=(tA||h2c).getBoundingClientRect().top-8,nd=cg.getBoundingClientRect().bottom-($('bn').getBoundingClientRect().top-8);if(nd>cap)ym.parentNode.insertBefore(cg,ym);}}
+ if(ns.step==='check'){var pc=chkPlace();if(pc){window.scrollTo(0,Math.max(0,pc.cap));return;}}
  if(ns.step==='stend'&&$('navlim').hidden&&$('navend').hidden){var ph=st.querySelector('.ph')||st;window.scrollTo(0,Math.max(0,ph.getBoundingClientRect().top-8));return;}
  var ev=[].filter.call(st.querySelectorAll('.evs'),function(x){return x.offsetParent!==null;})[0];if(!ev)return;var nb=$('bn').getBoundingClientRect().top,need=ev.getBoundingClientRect().bottom-(nb-8);if(need<=0)return;
  var nl=$('navlim').hidden?$('navend'):$('navlim'),mi=$('mini').getBoundingClientRect().top,h2=ns.step==='check'?st.querySelector('h2'):null,sp=(h2||st).getBoundingClientRect().top-8;
@@ -663,7 +665,7 @@ function pkClrUpd(){var b=$('pk-clr');if(!b)return;var on=pkAny();b.hidden=!on;b
 PKF.forEach(function(i){$(i).addEventListener('input',pkClrUpd);$(i).addEventListener('change',pkClrUpd);});
 $('pk-clr').addEventListener('click',function(){var b=this;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='本当に消す？もう一度押すと消える';clearTimeout(pkClrT);pkClrT=setTimeout(function(){delete b.dataset.arm;b.textContent='この台の答えを消して1問目から';},4000);return;}delete b.dataset.arm;clearTimeout(pkClrT);b.textContent='この台の答えを消して1問目から';PKF.forEach(function(i){$(i).value='';});pkShow(0);toast('この台の答えを消した');});
 document.querySelectorAll('#pkwiz input').forEach(function(x){x.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pk-next').click();}});});
-pkShow(0,true);window.addEventListener('load',function(){setTimeout(function(){if(ns.step==='stend'&&window.scrollY===0)stepScroll();},60);});
+pkShow(0,true);window.addEventListener('load',function(){setTimeout(function(){if(ns.step==='check'||(ns.step==='stend'&&window.scrollY===0))stepScroll();},60);});
 var SHOKAI=[254.2,242.3,239.6,214.0,203.2,195.1],SHOKAI_NOTE='お店の表示に連チャン中のゲームも含まれるか分からないので、この数字だけでは設定は判断できない',CT_NOTE='お店の表示に連チャン中のゲームも含まれるか分からないため、この数字だけでは設定を判断できません。上の演出の判定には入れていない。';
 function avgTxt(v){return v.toFixed(1).replace(/\.0$/,'');}
 function ctCheck(g,h){if(g==null||h==null||g===''||h==='')return {};g=+g;h=+h;if(!isFinite(g)||!isFinite(h)||g<0||h<0||Math.floor(g)!==g||Math.floor(h)!==h)return {err:'ゲーム数と回数は、0以上の整数で入れてね'};if(g===0)return {err:'ゲーム数は1以上で入れてね'};if(h>g)return {err:'初当たり回数がゲーム数より多い。数字を確かめてね'};return {ok:true,g:g,h:h};}
@@ -1357,6 +1359,7 @@ function ruleLines(ce,G,L,c){var r=[];
  if(rule.m)r.push('メモ：'+rule.m);
  return r;}
 var FSHORT={lamp:'1G目のCZアイコンが点いた',sakura:'背景が桜',kaimon:'背景が海門城',rinne:'おみくじで強い結果'};
+$('sitbox').addEventListener('toggle',function(){if(!$('sitbox').open&&ns.step==='check')setTimeout(chkPlace,60);});
 function sitPlace(){var sb=$('sitbox'),sec=$('ymat2');if(!sb||!sec)return;var sm=sb.querySelector('summary'),now=!!(ys.s||ys.u);
  if(sb.nextElementSibling!==sec)sec.parentNode.insertBefore(sb,sec);
  var fl=Object.keys(FSHORT).filter(function(f){return ys.f[f];}).map(function(f){return FSHORT[f];});
