@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v109</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v110</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -380,14 +380,14 @@ function applyScene(){if(typeof ns!=='object'||!ns||!$('budget'))return;var sc=s
  $('budget').hidden=!(showLine||formHere||rb||!$('bud-mig').hidden||!$('leave-ask').hidden||!$('bud-stop').hidden||!$('robar').hidden||!$('draftbar').hidden);
 qsPlace();
  var anyRec=typeof known==='function'&&known().length>0,verdict=sc==='play'&&anyRec,canUndo=typeof stack!=='undefined'&&(stack.length>0||hist.some(function(h){return D[h]||isFlow(h);}));
- $('mini').hidden=!(verdict||canUndo)||(ns.step==='pick'&&!verdict);$('mini').firstElementChild.hidden=!verdict;alertMix();}
+ $('mini').hidden=!(verdict||canUndo)||(ns.step==='pick'&&!verdict)||ns.step==='check';$('mini').firstElementChild.hidden=!verdict;alertMix();}
 // 上限と終了予定の知らせが両方あるときは、1つの枠にまとめる
 function alertMix(){if(typeof sumRefresh==='function')sumRefresh();var nl=$('navlim'),ne=$('navend');if(!nl||!ne)return;var old=$('navlim-end');if(old)old.remove();var i=typeof endInfo==='function'?endInfo():null,on=!!i&&i.min<=15;
  if(!nl.hidden&&on){var sp=document.createElement('span');sp.id='navlim-end';sp.style.display='block';sp.textContent=endTxt(i)+'。';nl.appendChild(sp);ne.hidden=true;}else{ne.hidden=!on;}}
-function stepScroll(){window.scrollTo(0,0);if(!$('v-nav').classList.contains('cur'))return;var st=STEPS[ns.step];if(!st)return;
+function stepScroll(){window.scrollTo(0,0);if(!$('v-nav').classList.contains('cur'))return;var st=STEPS[ns.step];if(!st)return;try{applyScene();}catch(x){}
  if(ns.step==='stend'&&$('navlim').hidden){var ph=st.querySelector('.ph')||st;window.scrollTo(0,Math.max(0,ph.getBoundingClientRect().top-8));return;}
  var ev=[].filter.call(st.querySelectorAll('.evs'),function(x){return x.offsetParent!==null;})[0];if(!ev)return;var nb=$('bn').getBoundingClientRect().top,need=ev.getBoundingClientRect().bottom-(nb-8);if(need<=0)return;
- var nl=$('navlim'),mi=$('mini').getBoundingClientRect().top,sp=st.getBoundingClientRect().top-8;
+ var nl=$('navlim').hidden?$('navend'):$('navlim'),mi=$('mini').getBoundingClientRect().top,h2=ns.step==='check'?st.querySelector('h2'):null,sp=(h2||st).getBoundingClientRect().top-8;
  if(!nl.hidden){window.scrollTo(0,Math.max(0,Math.min(need,nl.getBoundingClientRect().top-8)));return;}
  window.scrollTo(0,Math.max(0,need<=mi?need:Math.min(need,sp)));}
 var pendBtn=null;
@@ -552,28 +552,29 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  var s1=sec('📋 今の状況（入れた数字から）');
  if(c){var big=sumEl('div','sumbig'),bl=sumEl('p','sumbl'),bv=sumEl('p','sumbv'),bn=sumEl('p','hint');
   if(hasX(c)){bl.textContent='交換した結果の収支';bv.textContent=sgn(c.xy-(c.used||0));bn.textContent='受け取った '+yen(c.xy)+' − 使った '+yen(c.used||0)+'（交換 '+nf(c.xc)+'枚）。交換したあとの持ちメダルは足していない';}
-  else if(c.coin!=null&&c.rate>0){bl.textContent='入れた枚数で計算した概算の収支';bv.textContent=sgn(calcProfit(c));bn.textContent='持ちメダル '+nf(c.coin)+'枚 × 1枚'+c.rate+'円 − 使った '+yen(c.used||0)+(inCheck?'':'。入れた枚数が今と違えば、直してから見てね');}
+  else if(c.coin!=null&&c.rate>0){bl.textContent='入れた枚数で計算した概算の収支';bv.textContent=sgn(calcProfit(c));bn.textContent='持ちメダル '+nf(c.coin)+'枚 × 1枚'+c.rate+'円 − 使った '+yen(c.used||0)+(inCheck?(function(){var mh=mhOf(c.date),lt=mh.length?mh[mh.length-1]:null;return lt&&lt[1]===c.coin?'（'+lt[0]+'に入れた枚数。自動では変わらない）':'（入れた枚数。自動では変わらない）';})():'。入れた枚数が今と違えば、直してから見てね');}
   else if(c.coin!=null){bl.textContent='収支';bv.textContent='未確定';bn.textContent='1枚あたりの金額が未入力';}
   else if(c.cm!=null||c.cu!=null){bl.textContent='収支';bv.textContent='未確定';bn.textContent=(c.cm!=null?'台 '+nf(c.cm)+'枚':'ユニット '+nf(c.cu)+'枚')+'（入れた数字）。'+missSide(c)+'の枚数が未入力';}
   else{bl.textContent='収支';bv.textContent='未確定';bn.textContent='持ちメダルが未入力。台（④）とユニット（⑩）の枚数と、1枚あたりの金額がそろうと、概算が出る';}
   big.appendChild(bl);big.appendChild(bv);big.appendChild(bn);s1.appendChild(big);
   var tb=sumEl('dl','sumtab');function tr(k,v){tb.appendChild(sumEl('dt',null,k));tb.appendChild(sumEl('dd',null,v));}
-  if(!inCheck||L!=null)tr('今日の予算',L!=null?yen(L):'決めていない');tr('使った額',yen(c.used||0));if(L!=null)tr('予算の残り',c.used>L?'なし（'+yen(c.used-L)+' 超えている）':yen(L-c.used));
-  if(!inCheck)tr('持ちメダル',c.coin!=null?nf(c.coin)+'枚'+(c.cm!=null&&c.cu!=null?'（台 '+nf(c.cm)+'＋ユニット '+nf(c.cu)+'）':''):(c.cm!=null||c.cu!=null?(c.cm!=null?'台 '+nf(c.cm)+'枚':'ユニット '+nf(c.cu)+'枚')+'（'+missSide(c)+'は未入力）':'未入力'));
-  if(ei)tr('終了予定',ei?ei.end+'（'+(ei.min<0?'過ぎている':'あと'+(ei.min>=60?Math.floor(ei.min/60)+'時間'+(ei.min%60?ei.min%60+'分':''):ei.min+'分'))+'）':'決めていない');s1.appendChild(tb);
+  var limTop=inCheck&&!$('navlim').hidden;if(!inCheck||(L!=null&&!limTop))tr('今日の予算',L!=null?yen(L):'決めていない');tr('使った額',yen(c.used||0));if(L!=null&&!limTop)tr('予算の残り',c.used>L?'なし（'+yen(c.used-L)+' 超えている）':yen(L-c.used));
+  if(!inCheck||(hasX(c)&&c.coin!=null))tr(inCheck?'交換後の持ちメダル':'持ちメダル',c.coin!=null?nf(c.coin)+'枚'+(c.cm!=null&&c.cu!=null?'（台 '+nf(c.cm)+'＋ユニット '+nf(c.cu)+'）':''):(c.cm!=null||c.cu!=null?(c.cm!=null?'台 '+nf(c.cm)+'枚':'ユニット '+nf(c.cu)+'枚')+'（'+missSide(c)+'は未入力）':'未入力'));
+  if(ei&&!(inCheck&&ei.min<=15&&!($('navlim').hidden&&$('navend').hidden)))tr('終了予定',ei?ei.end+'（'+(ei.min<0?'過ぎている':'あと'+(ei.min>=60?Math.floor(ei.min/60)+'時間'+(ei.min%60?ei.min%60+'分':''):ei.min+'分'))+'）':'決めていない');s1.appendChild(tb);
   if(!inCheck)sumMh(s1,c);
-  var eb=sumEl('button','evb sumcoin','持ちメダル・金額を直す');eb.type='button';eb.addEventListener('click',sumToForm);s1.appendChild(eb);}
+  var eb=sumEl('button','evb sumcoin','持ちメダル・金額を直す');eb.type='button';eb.addEventListener('click',sumToForm);if(!inCheck)s1.appendChild(eb);}
  // 2 今回分かっていること（場面・区切り・手がかり・まだ分からないこと）
  var fl=Object.keys(Y.flags).filter(function(f){return ys.f[f];});
  var s2=sec('🔎 今回分かっていること');var G0=numOr(rule.g),G=rule.x==='1'?null:G0,tl=[];
- tl.push(ys.s?'場面：'+Y.situ[ys.s].label:ys.u?'場面：前の状況は分からない（途中から座った）':'場面：まだ選んでいない（'+(inCheck?'この下の「＋」の欄で選べる':'「やめるか考えたいとき」で選べる')+'）');
+ tl.push(ys.s?'場面：'+Y.situ[ys.s].label:ys.u?'場面：前の状況は分からない（途中から座った）':'場面：まだ選んでいない（'+(inCheck?'この下の場面の欄で選べる':'「やめるか考えたいとき」で選べる')+'）');
  if((ys.p||0)>=1)tl.push((ys.p>=2?'2周期目':'1周期目')+'まで当たらずに過ぎた、と記録してある');
  tl.push(G!=null?'今のゲーム数 '+G+'G':(rule.x==='1'&&G0!=null?'今のゲーム数は未確認（前に入れた'+G0+'Gのあと、ボーナスや連チャンがあった）':'今のゲーム数は未確認'+(inCheck?'（この下の場面の欄で入れられる）':'')));
  if(ys.s)sumCeil(G).forEach(function(t){tl.push(t);});else if(ys.u)tl.push('前の状況が分からないので、天井までの正確な残りは分からない');
- var rt=rangeOf(calc().allow,known().length>0);tl.push(known().length?'設定：'+rt+'（記録した演出から）':inCheck?'設定：まだ絞り込めない':'設定：設定を絞り込める記録はまだない（設定1〜6）');fl.forEach(function(f){tl.push('見えた手がかり：'+Y.flags[f].label);});ul(s2,tl);
+ var rt=rangeOf(calc().allow,known().length>0);tl.push(known().length?'設定：'+rt+'（記録した演出から）':inCheck?'設定：絞り込める記録はまだない':'設定：設定を絞り込める記録はまだない（設定1〜6）');fl.forEach(function(f){tl.push('見えた手がかり：'+Y.flags[f].label);});ul(s2,tl);
  var shortU=!!ys.u&&!ys.s&&!fl.length&&!known().length&&!(ys.p>0);if(shortU){var tl2=['途中から座ったので、前の状況は分からない'];if(G!=null)tl2.push('今のゲーム数 '+G+'G');tl2.push('天井までの正確な残りは分からない');s2.removeChild(s2.lastChild);ul(s2,tl2);}
  var s5u=sumEl('ul'),s5=null;if(!shortU){if(inCheck){s5=sumEl('section','sumsec sumunk');s5.appendChild(sumEl('h3',null,'❔ まだ分からないこと'));s5.appendChild(s5u);}else{s2.appendChild(sumEl('p','sumk','まだ分からないこと'));s2.appendChild(s5u);}}
  // 4 攻略サイトの考え方
+ if(inCheck&&eb){var fx=sumEl('div','sumfix');fx.appendChild(eb);el.appendChild(fx);}
  var s4=sec('📚 攻略サイトの見方');s4.classList.add('sumsite');s4.appendChild(sumEl('p','sumnote','各サイトの説明を、このアプリで短くまとめているよ。複数のサイトが同じことを書いていても、結果を保証するものではないし、書いていないサイトがあっても反対という意味ではない。続けるかやめるかは、アプリは決めない。'));
  var blocks=[];if(ys.s&&SUMD.situ[ys.s])blocks.push([Y.situ[ys.s].label,SUMD.situ[ys.s],'s:'+ys.s]);fl.forEach(function(f){if(SUMD.flags[f])blocks.push([Y.flags[f].label,SUMD.flags[f],'f:'+f]);});
  var SUMPT={'s:normal':'サイトによって、連チャンが終わったらすぐを区切りにする見方と、手がかりや周期を確かめてから考える見方がある。150G・300Gの数字は、下の説明にある。','s:asaichi_u':'設定変更されていれば天井が短くなる（596G・最大4周期）とされる。前日のままなら、前日までのゲーム数と周期を引き継ぐ。どちらかは、まだ分からない。','s:asaichi':'設定を変えた手がかりがあっても、変更が確定したわけではない。設定変更されていれば天井が短くなる（596G・最大4周期）とされる。','f:lamp':'近いうちに前ぶれ（前兆）が来るとされる。ボーナスに入るかどうかは別。'};
@@ -589,7 +590,7 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  function addR(lab,ls){ls.forEach(function(l){if(sumSkip(l[1]))return;var tx=l[1];if(sumAsaCond()&&/^天井が596G/.test(tx))tx='設定変更されていた場合、'+tx;raw.push(lab+'｜'+(l[0]==='site'?siteNm(l[2])+'：':Y.labels[l[0]]+'（'+siteNm(l[2])+'）：')+tx);});}
  if(ys.s)addR(Y.situ[ys.s].label,Y.situ[ys.s].lines);fl.forEach(function(f){addR(Y.flags[f].label,Y.flags[f].lines);});
  if(raw.length){ul(dt,raw);dt.appendChild(sumEl('p','hint','各サイトの記事を、このアプリで短くまとめたもの。原文そのままではない。'));el.appendChild(dt);}
- var ce0=ys.s?matCeil():null,rl=ruleLines(ce0,G,L,c);if(!(rl.length===1&&/^まだ決めていない/.test(rl[0]))){var dr=sumEl('details','sumdet');dr.appendChild(sumEl('summary',null,'自分で決めたルール'));ul(dr,rl);el.appendChild(dr);}
+ var ce0=ys.s?matCeil():null,rl=ruleLines(ce0,G,L,c);if(rl.length&&!(rl.length===1&&/^まだ決めていない/.test(rl[0]))){var dr=sumEl('details','sumdet');dr.appendChild(sumEl('summary',null,'自分で決めたルール'));ul(dr,rl);el.appendChild(dr);}
  el.querySelectorAll('details').forEach(function(d){if(op.indexOf(d.firstChild.textContent)>=0)d.open=true;if(fs&&d.firstChild.textContent===fs)try{d.firstChild.focus({preventScroll:true});}catch(x){}});
  if(!inCheck){var bb=sumEl('div','sumbtn');var b1=sumEl('button','evb','今日はここで終える（帰る前の確認へ）');b1.type='button';b1.addEventListener('click',function(){sumClose();askLeave();});var b2=sumEl('button','evb sumback','元の画面に戻る');b2.type='button';b2.addEventListener('click',sumClose);bb.appendChild(b1);bb.appendChild(b2);el.appendChild(bb);}
 }
@@ -1360,7 +1361,7 @@ function sitPlace(){var sb=$('sitbox'),sec=$('ymat2');if(!sb||!sec)return;var sm
  var lab=ys.u?'前の状況は分からない':ys.s&&Y.situ[ys.s]?Y.situ[ys.s].label:'';if(lab&&fl.length)lab+='・'+fl.join('・');else if(!lab&&fl.length)lab=fl.join('・');
  sm.textContent=now||fl.length?lab+'（直す）':'＋ 今の場面・ゲーム数・手がかりを入れる';
  var bl=$('chk-leave'),br=document.querySelector('.step[data-step="check"] [data-next="__cret"]');if(bl&&br){var fromL=ns.cret==='leave';bl.hidden=fromL;br.textContent=fromL?'帰る前の確認に戻る':'元の画面に戻る';br.classList.toggle('main',fromL);}}
-function updMat(){sitPlace();if(typeof qsRender==='function')qsRender();var el=$('ymat');if(!el)return;if(typeof sumBuild==='function'&&typeof SUMD!=='undefined'&&SUMD&&typeof rule==='object'&&rule&&typeof ys==='object'&&ys){var y2=$('ymat2');if(y2)while(y2.firstChild)el.appendChild(y2.firstChild);sumBuild(el,true);if(y2){var cut=el.querySelector('.sumsite, .sumunk, :scope>.sumdet');if(cut){var n=cut;while(n){var nx=n.nextSibling;y2.appendChild(n);n=nx;}}}}yruleInto();}
+function updMat(){sitPlace();if(typeof qsRender==='function')qsRender();var el=$('ymat');if(!el)return;if(typeof sumBuild==='function'&&typeof SUMD!=='undefined'&&SUMD&&typeof rule==='object'&&rule&&typeof ys==='object'&&ys){var y2=$('ymat2');if(y2)while(y2.firstChild)el.appendChild(y2.firstChild);sumBuild(el,true);if(y2){var cut=el.querySelector('.sumfix, .sumsite, .sumunk, :scope>.sumdet');if(cut){var n=cut;while(n){var nx=n.nextSibling;y2.appendChild(n);n=nx;}}}}yruleInto();}
 // ST後の場面に、打つ前に決めたルールと今日使った額を出す（続ける・やめるはアプリが決めない）
 function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!ns)return;document.querySelectorAll('.yrule').forEach(function(e){e.hidden=true;e.innerHTML='';var h2=e.parentNode&&e.parentNode.querySelector('h2');if(h2&&h2.dataset.o)h2.textContent=h2.dataset.o;});var nl0=$('navlim'),bm0=$('bud-msg');if(nl0&&bm0)nl0.hidden=bm0.hidden;
  var stg={after0:0,after1:0,after30:0,cyc1:1,cyc2:2}[ns.step];if(ns.step==='normal'&&ys.pn&&ys.p===2&&rule.st==='300'&&!(matCeil().short&&rule.sh==='ceil'))stg=3;if(stg==null||!STEPS[ns.step])return;var el=STEPS[ns.step].querySelector('.yrule');if(!el)return;
