@@ -327,9 +327,9 @@ var STEPS={};document.querySelectorAll('.step').forEach(function(s){STEPS[s.data
 var ns={step:'start',ret:'normal',bret:'normal',then:null},yo=jget(NKEY);if(yo&&STEPS[yo.step]){ns.step=yo.step;ns.ret=STEPS[yo.ret]?yo.ret:'normal';ns.bret=STEPS[yo.bret]?yo.bret:'normal';ns.then=STEPS[yo.then]?yo.then:null;ns.unk=yo.unk?1:0;}
 var CEIL={kakenuke:1,kagenoyuki:1,asaichi:1,asaichi_u:1};
 var ys={s:null,f:{},c:null},yy=jget(YKEY);if(yy&&typeof yy==='object'){ys.s=Y.situ[yy.s]?yy.s:null;ys.f=yy.f&&typeof yy.f==='object'?yy.f:{};ys.c=CEIL[yy.c]?yy.c:null;ys.p=yy.p===1||yy.p===2?yy.p:0;ys.u=yy.u===1&&!ys.s?1:0;}
-function setSitu(nsu){ys.p=0;if(nsu==='shunjo'){if(CEIL[ys.s])ys.c=ys.s;var k={};if(ys.f.kaimon)k.kaimon=true;if(ys.f.sakura)k.sakura=true;ys.f=k;}else{ys.f={};ys.c=CEIL[nsu]?nsu:null;}ys.s=nsu;}
+function setSitu(nsu){ys.p=0;ys.u=0;if(nsu==='shunjo'){if(CEIL[ys.s])ys.c=ys.s;var k={};if(ys.f.kaimon)k.kaimon=true;if(ys.f.sakura)k.sakura=true;ys.f=k;}else{ys.f={};ys.c=CEIL[nsu]?nsu:null;}ys.s=nsu;}
 var stack=[];
-function snap(rs){stack.push({h:hist.slice(),ns:JSON.parse(JSON.stringify(ns)),s:ys.s,c:ys.c,p:ys.p||0,f:JSON.parse(JSON.stringify(ys.f)),ct:JSON.parse(JSON.stringify(ctr||{})),z:typeof cz==='object'?JSON.parse(JSON.stringify(cz)):null,g:typeof rule==='object'?rule.g:null,rs:!!rs});if(stack.length>200)stack.shift();}
+function snap(rs){stack.push({h:hist.slice(),ns:JSON.parse(JSON.stringify(ns)),s:ys.s,c:ys.c,p:ys.p||0,u:ys.u||0,f:JSON.parse(JSON.stringify(ys.f)),ct:JSON.parse(JSON.stringify(ctr||{})),z:typeof cz==='object'?JSON.parse(JSON.stringify(cz)):null,g:typeof rule==='object'?rule.g:null,rs:!!rs});if(stack.length>200)stack.shift();}
 function persist(){jset(NKEY,ns);jset(YKEY,ys);}
 
 // ---- 画面 ----
@@ -405,7 +405,7 @@ document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click
 function phOf(st){var e=STEPS[st]&&STEPS[st].querySelector('.ph');return e?e.textContent:st;}
 var undoArm=0,undoT=null;
 function undo(){var oh=hist.slice(),ost=ns.step,did=false,gone=null;
- if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;save();persist();}))return;}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;did=true;if(hist.length<oh.length)gone=oh[oh.length-1];}
+ if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;save();persist();}))return;}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;did=true;if(hist.length<oh.length)gone=oh[oh.length-1];}
  else{for(var i=hist.length-1;i>=0;i--){if(D[hist[i]]||isFlow(hist[i])){gone=hist[i];hist.splice(i,1);did=true;break;}}}
  if(!did){toast('戻せるものはない（まだ何も押していない）');return;}
  save();persist();render();var m=[];if(gone&&D[gone])m.push('「'+(D[gone].ev||D[gone].label)+'」の記録を取り消した');else if(gone&&isFlow(gone))m.push('「'+FLOW[flowP(gone).k]+'」の記録を取り消した');if(ns.step!==ost)m.push('場面を「'+phOf(ns.step)+'」に戻した');
@@ -1185,8 +1185,9 @@ function tierTag(src){var n=src.length,s=document.createElement('span');s.classN
 function block(title,lines){var d=document.createElement('div');d.className='ym';var b=document.createElement('b');b.textContent=title;d.appendChild(b);var ul=document.createElement('ul');var det=null,ul2=null;
  lines.forEach(function(l){if(l[0]==='site'&&!det){det=document.createElement('details');var sm=document.createElement('summary');sm.textContent='各サイトの見解';det.appendChild(sm);ul2=document.createElement('ul');det.appendChild(ul2);}var li=document.createElement('li');li.className='yl '+l[0];var k=document.createElement('span');k.className='yk';var site=l[0]==='site';k.textContent=site?l[2].split('').map(function(c){return Y.sites[c]}).join('・'):Y.labels[l[0]];var t=document.createElement('span');t.className='yt';t.textContent=l[1];if(!site)t.appendChild(tierTag(l[2]));li.appendChild(k);li.appendChild(t);(l[0]==='site'?ul2:ul).appendChild(li);});d.appendChild(ul);if(det)d.appendChild(det);return d;}
 function yameInto(el,emptyText){el.innerHTML='';var anyF=Object.keys(ys.f).some(function(k){return ys.f[k]});
- if(!ys.s&&!anyF&&!ys.c){if(emptyText){var p=document.createElement('p');p.className='hint';p.textContent=emptyText;el.appendChild(p);}return;}
+ if(!ys.s&&!anyF&&!ys.c&&!ys.u){if(emptyText){var p=document.createElement('p');p.className='hint';p.textContent=emptyText;el.appendChild(p);}return;}
  if(ys.s)el.appendChild(block(Y.situ[ys.s].label,Y.situ[ys.s].lines));
+ if(ys.u&&!ys.s){var du=document.createElement("div");du.className="ym";var bu=document.createElement("b");bu.textContent="前の状況は分からない（途中から座った）";du.appendChild(bu);var pu=document.createElement("p");pu.className="hint";pu.textContent="前の状況は分からないと記録しているよ。前の状況が分からないので、天井までの正確な残りは分からない。見えた手がかりがあれば、ここにも表示するよ。";du.appendChild(pu);el.appendChild(du);}
  if(ys.c&&ys.c!==ys.s)el.appendChild(block('引き続き有効：'+Y.situ[ys.c].label,Y.situ[ys.c].lines.filter(function(l){return l[0]==='spec'})));
  Object.keys(Y.flags).forEach(function(k){if(ys.f[k])el.appendChild(block(Y.flags[k].label,Y.flags[k].lines));});}
 function condInto(el,rt){el.innerHTML='';var b=document.createElement('b');b.textContent='今回確認した特殊条件';el.appendChild(b);var ul=document.createElement('ul'),n=0;
