@@ -154,7 +154,7 @@ details.ev{margin-top:4px;font-size:12px}details.ev summary{color:var(--c5);curs
 #robar{position:sticky;top:0;z-index:5;border-color:var(--c4)}body.ro input,body.ro select{opacity:.6}
 #counter details{margin:8px 0}#counter summary{min-height:40px;display:flex;align-items:center;color:var(--c2);font-size:14px}
 html.dark body{color-scheme:dark}body{color-scheme:light}</style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v81</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v82</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -487,6 +487,7 @@ function sumMh(box,c){var mh=mhOf(c.date);if(!mh.length)return;var w=sumEl('div'
  var tb=sumEl('dl','sumtab');function tr(k,v){tb.appendChild(sumEl('dt',null,k));tb.appendChild(sumEl('dd',null,v));}var last=mh[mh.length-1];tr('最後の記録（'+last[0]+'）',nf(last[1])+'枚');
  if(hasX(c)){w.appendChild(tb);w.appendChild(sumEl('p','hint','交換した記録があるので、枚数の変化は出していない'));}
  else{if(mh.length>=2){var mi=0;mh.forEach(function(r,i){if(r[1]>=mh[mi][1])mi=i;});var mx=mh[mi],dd=last[1]-mx[1];tr((mh.length>=MHMAX?'残っている直近'+MHMAX+'件で':day+'入力した中で')+'いちばん多い枚数（'+mx[0]+'）',nf(mx[1])+'枚');tr('その記録との差',dd===0?'変わっていない':(dd>0?'＋':'−')+nf(Math.abs(dd))+'枚');}w.appendChild(tb);}
+ if(c.coin==null)w.appendChild(sumEl('p','hint','今の持ち枚数は未入力。前に入力した記録が残っている'));
  w.appendChild(sumEl('p','hint','自分で入力したときの数字。台の枚数は自動では更新されない'));
  var dt=sumEl('details','sumdet');dt.appendChild(sumEl('summary',null,'枚数の記録を見る・間違いを消す'));var ol=sumEl('ul','summhl');
  mh.forEach(function(r,i){var li=sumEl('li',null,r[0]+'　'+nf(r[1])+'枚 ');var b=sumEl('button','mhdel','消す');b.type='button';b.addEventListener('click',function(){mhDel(c.date,i,r,b);});li.appendChild(b);ol.appendChild(li);});
@@ -668,17 +669,20 @@ function blankE(d){return {date:d,shop:'',chance:false,memo:'',used:0,cm:null,cu
 function mhNorm(a){if(!Array.isArray(a))return [];return a.filter(function(r){return Array.isArray(r)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r[0])&&Number.isInteger(r[1])&&r[1]>=0&&r[1]<=LIM.total;}).slice(-MHMAX).map(function(r){return [r[0],r[1]];});}
 function mhNow(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 var mhMode=null;
-var HKEY='kabaneri-unato-medal-v1',MHMAX=200,mhImp=null;
+var HKEY='kabaneri-unato-medal-v1',MHMAX=200,mhImp=null,mhFix=null;
+function mhSig(){try{return localStorage.getItem(HKEY)||'';}catch(e){return '';}}
+function hasDayAny(d,H){return !!dayE(d)||!!(H||mhLoad())[d];}
 // 持ちメダルの時刻別の記録は、日ごとの記録とは別に { 日付: [[時刻,枚数],...] } で持つ
 function mhLoad(){var h=jget(HKEY),o={};if(h&&typeof h==='object'&&!Array.isArray(h))Object.keys(h).forEach(function(k){if(!realDate(k))return;var a=mhNorm(h[k]);if(a.length)o[k]=a;});return o;}
 function mhOf(d){return mhLoad()[d]||[];}
 // 保存の直前に、時刻別の記録をどう変えるかを決める。変えるときだけ新しい中身を返す
-function mhPlan(nl){var mode=mhMode,imp=mhImp,td=today();mhMode=null;mhImp=null;var H=mhLoad(),ch=false,old={},now={};ledger.forEach(function(x){old[x.date]=x;});nl.forEach(function(x){now[x.date]=x;});
- if(mode==='imp'&&imp){Object.keys(imp.set).forEach(function(d){var a=imp.set[d];if(a.length)H[d]=a;else delete H[d];ch=true;});if(imp.rep)Object.keys(H).forEach(function(d){if(!now[d]){delete H[d];ch=true;}});return ch?H:null;}
+function mhPlan(nl){var mode=mhMode,imp=mhImp,fx=mhFix,td=today();mhMode=null;mhImp=null;mhFix=null;var H=mhLoad(),ch=false,old={},now={};ledger.forEach(function(x){old[x.date]=x;});nl.forEach(function(x){now[x.date]=x;});
+ if(mode==='imp'&&imp){Object.keys(imp.set).forEach(function(d){var a=imp.set[d];if(a.length)H[d]=a;else delete H[d];ch=true;});if(imp.rep)Object.keys(H).forEach(function(d){if(!now[d]&&!(d in imp.set)){delete H[d];ch=true;}});return ch?H:null;}
  if(mode==='dayDel'){Object.keys(old).forEach(function(d){if(!now[d]&&H[d]){delete H[d];ch=true;}});return ch?H:null;}
- nl.forEach(function(e){var o=old[e.date];if(e===o||e.coin==null||(o&&o.coin===e.coin))return;var a=H[e.date]||[];
-  if(mode==='fix'){if(o&&a.length&&a[a.length-1][1]===o.coin){a[a.length-1]=[a[a.length-1][0],e.coin];H[e.date]=a;ch=true;}return;}
-  if(mode==null&&e.date===td){if(!a.length||a[a.length-1][1]!==e.coin){a.push([mhNow(),e.coin]);if(a.length>MHMAX)a.shift();H[e.date]=a;ch=true;}}});
+ if(mode==='fix'&&fx){var fo=old[fx.from],fe=now[fx.to],fa=H[fx.from]?H[fx.from].slice():null;if(fx.from!==fx.to&&fa){delete H[fx.from];H[fx.to]=fa;ch=true;}
+  if(fa&&fa.length&&fe&&fe.coin!=null&&fo&&fo.coin!==fe.coin&&fa[fa.length-1][1]===fo.coin){fa[fa.length-1]=[fa[fa.length-1][0],fe.coin];H[fx.to]=fa;ch=true;}return ch?H:null;}
+ nl.forEach(function(e){var o=old[e.date];if(e===o||e.coin==null||(o&&o.coin===e.coin))return;var a=H[e.date]||[];if(mode==='fix')return;
+  if(mode==null&&e.date===td){var tn=mhNow(),k=a.length;while(k>0&&a[k-1][0]>tn)k--;if(!(k>0&&a[k-1][1]===e.coin&&k===a.length)){a.splice(k,0,[tn,e.coin]);if(a.length>MHMAX)a.shift();H[e.date]=a;ch=true;}}});
  return ch?H:null;}
 function cpE(e){return JSON.parse(JSON.stringify(e));}
 function isEmptyE(e){return !(e.used>0)&&!hasX(e)&&e.coin==null&&e.cm==null&&e.cu==null&&!e.memo&&!e.shop&&!e.chance;}
@@ -1012,7 +1016,7 @@ function renderLedger(){renderShops();var el=$('ledlist');el.innerHTML='';var re
     var ne={date:nd,shop:shopNm(fin.shop),chance:fin.chance==='1',memo:String(fin.memo).trim().slice(0,30),used:ck[0].v||0,cm:null,cu:null,coin:ck[1].v,rate:ck[2].v,xc:kx.c,xy:kx.y};
     var src=fr||st.entry;if(src&&ne.coin===src.coin){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}else if(src&&ne.coin==null&&fin.coin===(frs?frs.coin:st.base.coin)&&(src.cm!=null||src.cu!=null)){ne.cm=src.cm;ne.cu=src.cu;fixCoin(ne);}var oR=fr&&hasX(fr)?vRate(fr.xy/fr.xc):null,nR=hasX(ne)?vRate(ne.xy/ne.xc):null,dF=!!oR&&!!nR&&oR!==nR&&ne.rate===oR&&fin.rate===(frs?frs.rate:st.base.rate);if(dF)ne.rate=nR;ne.profit=calcProfit(ne);
     var od=ledEdit,nl=ledger.filter(function(x){return x.date!==od&&x.date!==nd;});if(!isEmptyE(ne))nl.push(ne);
-    mhMode='fix';if(!commit(nl)){wn.textContent='保存できなかった。今の記録はそのまま。端末の空き容量を確かめて、もう一度押してね。';wn.hidden=false;return;}
+    mhMode='fix';mhFix={from:od,to:nd};if(!commit(nl)){wn.textContent='保存できなかった。今の記録はそのまま。端末の空き容量を確かめて、もう一度押してね。';wn.hidden=false;return;}
     delete ledStore[od];ledEdit=null;ledSigG=null;renderLedger();var sF=xShopFix(ne.shop,oR,nR);if(sF)renderShops();renderMoney();toast('直した'+(sF?'。「'+ne.shop+'」のレートも1枚'+nR+'円に直した（前の交換から覚えたレートだったので）':dF?'。この日のレートも1枚'+nR+'円に直した':''));};
    var b2=document.createElement('button');b2.type='button';b2.textContent='やめる';b2.onclick=function(){delete ledStore[ledEdit];ledEdit=null;ledSigG=null;renderLedger();};
    var bb=document.createElement('div');bb.className='lb';bb.appendChild(b1);bb.appendChild(b2);f.appendChild(bb);r.appendChild(f);el.appendChild(r);return;}
@@ -1042,7 +1046,7 @@ function shopImport(es){var S=loadShop(),ad=0,rs=0,ms=0,kp=0,dl=0;es.forEach(fun
  ledShowErr('お店の一覧を読み込んだ（'+es.length+'店）',[]);$('led-note').textContent=ad+'店を足した／'+(es.length-ad)+'店はすでにあった。レートを'+rs+'店、メモを'+ms+'店に入れた。'+(kp?'すでに入っていて、ファイルと違った'+kp+'か所は、今のまま変えていない。':'')+(dl?'自分でレートを消した'+dl+'店は、空欄のままにした（入れるなら、お店ごとの記録で入れ直してね）。':'')+'日ごとの記録は変えていない。';toast(ad+'店を足した／'+(es.length-ad)+'店はすでにあった');}
 function csvq(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function mhX(d){var H=mhX.H||mhLoad();return (H[d]||[]).map(function(r){return r[0]+'='+r[1];}).join(' ');}
-function toCSV(){mhX.H=mhLoad();var rows=[H13];ledger.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){rows.push([e.date,e.memo,e.used,e.coin,e.rate,e.profit,e.cm,e.cu,e.shop||'',e.chance?1:'',hasX(e)?e.xc:'',hasX(e)?e.xy:'',mhX(e.date)]);});return '\ufeff'+rows.map(function(r){return r.map(csvq).join(',');}).join('\r\n')+'\r\n';}
+function toCSV(){mhX.H=mhLoad();var rows=[H13],seen={};ledger.forEach(function(e){seen[e.date]=1;});var only=Object.keys(mhX.H).filter(function(d){return !seen[d];});ledger.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){rows.push([e.date,e.memo,e.used,e.coin,e.rate,e.profit,e.cm,e.cu,e.shop||'',e.chance?1:'',hasX(e)?e.xc:'',hasX(e)?e.xy:'',mhX(e.date)]);});if(only.length){only.sort().forEach(function(d){rows.push([d,'',0,'','','','','','','','','',mhX(d)]);});var hd=rows.shift();rows.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});rows.unshift(hd);}return '\ufeff'+rows.map(function(r){return r.map(csvq).join(',');}).join('\r\n')+'\r\n';}
 function splitCSV(t){var rows=[],row=[],bad=null,i=0,n=t.length,ln=1,st=1,f;
  function endRow(){rows.push({n:st,f:row,bad:bad});row=[];bad=null;}
  while(true){f='';
@@ -1086,7 +1090,7 @@ function decodeBuf(buf){var u8=new Uint8Array(buf);try{return {t:new TextDecoder
 function dlFile(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
 var expFs=[];
 function expDl(){expFs.forEach(function(x,i){setTimeout(function(){dlFile(x.b,x.n);},i*600);});}
-$('led-exp').addEventListener('click',function(){$('led-expf').hidden=true;var sc=shopCSV();if(!ledger.length&&!sc){toast('まだ記録もお店もないよ');return;}expFs=[];if(ledger.length)expFs.push({n:'kabaneri-unato-shushi-'+today()+'.csv',b:new Blob([toCSV()],{type:'text/csv'})});if(sc)expFs.push({n:'kabaneri-unato-omise-'+today()+'.csv',b:new Blob([sc],{type:'text/csv'})});
+$('led-exp').addEventListener('click',function(){$('led-expf').hidden=true;var sc=shopCSV();var hOnly=Object.keys(mhLoad()).length;if(!ledger.length&&!hOnly&&!sc){toast('まだ記録もお店もないよ');return;}expFs=[];if(ledger.length||hOnly)expFs.push({n:'kabaneri-unato-shushi-'+today()+'.csv',b:new Blob([toCSV()],{type:'text/csv'})});if(sc)expFs.push({n:'kabaneri-unato-omise-'+today()+'.csv',b:new Blob([sc],{type:'text/csv'})});
  var what=expFs.length===2?'日ごとの記録とお店の一覧':ledger.length?'日ごとの記録':'お店の一覧';
  try{if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare){var fl=expFs.map(function(x){return new File([x.b],x.n,{type:'text/csv'});});if(navigator.canShare({files:fl})){navigator.share({files:fl,title:fl[0].name}).then(function(){toast('書き出した（'+what+'）');}).catch(function(err){if(err&&err.name==='AbortError'){toast('書き出しをやめた（記録はそのまま）');return;}$('led-expf').hidden=false;try{$('led-expf').scrollIntoView({block:'center'});}catch(x){}});return;}}}catch(e){}
  expDl();toast('書き出した（'+what+'）：'+expFs.map(function(x){return x.n;}).join('、'));});
@@ -1106,13 +1110,13 @@ $('led-file').addEventListener('change',function(){ledReset();var f=this.files&&
   $('led-ask').hidden=false;};
  rd.readAsArrayBuffer(f);});
 var ledMeta=null,ledPendSig=null;
-function ledNote(){var es=ledPend;if(!es)return;ledPendSig=JSON.stringify(ledger);var nw=0,ov=0,bk=0,bl=0,inF={};es.forEach(function(e){inF[e.date]=1;var o=dayE(e.date);if(o){ov++;if(o.cm!=null||o.cu!=null){if(bdKeep(e,o,e._w))bk++;else if(e.cm==null&&e.cu==null)bl++;}}else nw++;});var gone=ledger.filter(function(x){return !inF[x.date];}).length;
+function ledNote(){var es=ledPend;if(!es)return;ledPendSig=JSON.stringify(ledger)+'|'+mhSig();var Hn=mhLoad();var nw=0,ov=0,bk=0,bl=0,inF={};es.forEach(function(e){inF[e.date]=1;var o=dayE(e.date);if(o||Hn[e.date]){ov++;if(o&&(o.cm!=null||o.cu!=null)){if(bdKeep(e,o,e._w))bk++;else if(e.cm==null&&e.cu==null)bl++;}}else nw++;});var gs={};ledger.forEach(function(x){if(!inF[x.date])gs[x.date]=1;});Object.keys(Hn).forEach(function(d){if(!inF[d])gs[d]=1;});var gone=Object.keys(gs).length,hBlank=es.filter(function(e){return e._w===13&&!(e.mh&&e.mh.length)&&Hn[e.date];}).length;
  $('led-askt').textContent='ファイルの記録：'+es.length+'日分。どうする？';
  var tn=es.filter(function(e){return e.xc&&e.xy<e.xc;}).length;
- $('led-note').textContent=(tn?'交換した枚数より受け取った額のほうが小さい記録が'+tn+'日分ある。数字を確かめてから選んでね。':'')+(ledMeta.zr?'換金のレートが0の'+ledMeta.zr+'日分は、レート未入力として読む。':'')+(ledMeta.rr?'換金のレートが小数4けた以上の'+ledMeta.rr+'日分は、小数3けたに丸めて読む。':'')+'「新しい日だけ足す」：新しい日'+nw+'日分だけ足して、今ある記録は1日も変えない。「同じ日も上書きして足す」：新しい日'+nw+'日分を足して、同じ日付の'+ov+'日分はファイルの内容で上書きする'+(ov&&es.some(function(e){return e._w<10;})?'（お店とチャンス日の印が入っていない古い形のファイルなので、その2つは今の記録のまま残す）':'')+(ov&&es.some(function(e){return e._w<12;})?'（交換した枚数と受け取った額が入っていない形のファイルなので、その2つも今の記録のまま残す）':'')+(bk?'。台とユニットの内訳は、合計が同じ'+bk+'日分は今の記録のまま残す':'')+(bl?'。内訳がファイルにない'+bl+'日分は、内訳が空になる':'')+'。「全部置き換える」：今の記録'+ledger.length+'日分を消して、ファイルの'+es.length+'日分だけにする（ファイルにない'+gone+'日分はなくなる'+(gone?'。その日の持ちメダルの時刻別の記録も消える':'')+'）。'+(es.some(function(e){return e._w<13;})?'このファイルには持ちメダルの時刻別の記録が入っていない。同じ日の時刻別の記録は、今のまま残す。':'')+(ledMeta.sj!=null?' 文字の形式がUTF-8ではなかったので、Shift_JIS（Excelでよく使う形）として読んだ。メモがこう見えていれば大丈夫：'+ledMeta.sj:'');}
+ $('led-note').textContent=(tn?'交換した枚数より受け取った額のほうが小さい記録が'+tn+'日分ある。数字を確かめてから選んでね。':'')+(ledMeta.zr?'換金のレートが0の'+ledMeta.zr+'日分は、レート未入力として読む。':'')+(ledMeta.rr?'換金のレートが小数4けた以上の'+ledMeta.rr+'日分は、小数3けたに丸めて読む。':'')+'「新しい日だけ足す」：新しい日'+nw+'日分だけ足して、今ある記録は1日も変えない。「同じ日も上書きして足す」：新しい日'+nw+'日分を足して、同じ日付の'+ov+'日分はファイルの内容で上書きする'+(ov&&es.some(function(e){return e._w<10;})?'（お店とチャンス日の印が入っていない古い形のファイルなので、その2つは今の記録のまま残す）':'')+(ov&&es.some(function(e){return e._w<12;})?'（交換した枚数と受け取った額が入っていない形のファイルなので、その2つも今の記録のまま残す）':'')+(bk?'。台とユニットの内訳は、合計が同じ'+bk+'日分は今の記録のまま残す':'')+(bl?'。内訳がファイルにない'+bl+'日分は、内訳が空になる':'')+'。「全部置き換える」：今の記録'+ledger.length+'日分を消して、ファイルの'+es.length+'日分だけにする（ファイルにない'+gone+'日分はなくなる'+(gone?'。その日の持ちメダルの時刻別の記録も消える':'')+'）。'+(es.some(function(e){return e._w<13;})?'このファイルには持ちメダルの時刻別の記録が入っていない。同じ日の時刻別の記録は、今のまま残す。':'')+(hBlank?'ファイルの時刻別の記録が空欄の'+hBlank+'日分は、「同じ日も上書きして足す」なら今の記録を残し、「全部置き換える」なら今ある枚数の記録が消える。':'')+(ledMeta.sj!=null?' 文字の形式がUTF-8ではなかったので、Shift_JIS（Excelでよく使う形）として読んだ。メモがこう見えていれば大丈夫：'+ledMeta.sj:'');}
 // 古い形（6列）か、8列で内訳が両方空のとき：今の内訳が両方入っていて合計が同じなら残す
 function bdKeep(x,o,w){return !!o&&w<10&&(w<8||(x.cm==null&&x.cu==null))&&x.coin!=null&&o.cm!=null&&o.cu!=null&&o.cm+o.cu===x.coin;}
-function ledFin(replace,onlyNew){var es=ledPend;if(!es)return;reloadAll();if(JSON.stringify(ledger)!==ledPendSig){var b0=$('led-rep');clearTimeout(repT);delete b0.dataset.arm;b0.textContent='全部置き換える';ledNote();toast('記録が変わったので、件数を出し直した。確かめてもう一度押してね');return;}if(onlyNew){es=es.filter(function(e){return !dayE(e.date);});if(!es.length){ledReset();toast('新しい日はなかったので、何も変えていない');return;}}var inF={},imS={};es.forEach(function(e){inF[e.date]=1;});var nl=replace?[]:ledger.filter(function(x){return !inF[x.date];});es.forEach(function(e){var x=cpE(e),w=x._w,o=replace?null:dayE(e.date);delete x._w;if(o&&w<10){x.shop=o.shop||'';x.chance=!!o.chance;}if(o&&w<12&&hasX(o)){x.xc=o.xc;x.xy=o.xy;}if(bdKeep(x,o,w)){x.cm=o.cm;x.cu=o.cu;}if(w===13)imS[x.date]=x.mh||[];delete x.mh;x.profit=calcProfit(x);nl.push(x);});
+function ledFin(replace,onlyNew){var es=ledPend;if(!es)return;reloadAll();if(JSON.stringify(ledger)+'|'+mhSig()!==ledPendSig){var b0=$('led-rep');clearTimeout(repT);delete b0.dataset.arm;b0.textContent='全部置き換える';ledNote();toast('記録が変わったので、件数を出し直した。確かめてもう一度押してね');return;}if(onlyNew){var H0=mhLoad();es=es.filter(function(e){return !hasDayAny(e.date,H0);});if(!es.length){ledReset();toast('新しい日はなかったので、何も変えていない');return;}}var inF={},imS={};es.forEach(function(e){inF[e.date]=1;});var nl=replace?[]:ledger.filter(function(x){return !inF[x.date];});es.forEach(function(e){var x=cpE(e),w=x._w,o=replace?null:dayE(e.date);delete x._w;if(o&&w<10){x.shop=o.shop||'';x.chance=!!o.chance;}if(o&&w<12&&hasX(o)){x.xc=o.xc;x.xy=o.xy;}if(bdKeep(x,o,w)){x.cm=o.cm;x.cu=o.cu;}var hm=x.mh||[];if(w===13&&(hm.length||replace))imS[x.date]=hm;delete x.mh;x.profit=calcProfit(x);if(!isEmptyE(x))nl.push(x);});
  mhMode='imp';mhImp={rep:!!replace,set:imS};if(!commit(nl)){var b=$('led-rep');clearTimeout(repT);delete b.dataset.arm;b.textContent='全部置き換える';$('led-note').textContent='保存できなかった。今の記録はそのまま。端末の空き容量を確かめて、もう一度押してね。';return;}
  var n=es.length;ledReset();renderLedger();renderMoney();toast(n+'日分を読み込んだ'+(replace?'（置き換えた）':onlyNew?'（新しい日だけ）':''));}
 $('led-new').addEventListener('click',function(){ledFin(false,true);});
