@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v106</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v107</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -212,9 +212,8 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 </section>
 </main>
 
-<main id="v-money" class="view"><section id="money-today" class="lprof mtd"></section><p class="hint mtop">使ったお金と収支、お店ごとの記録。この端末の中だけに残る。残したいときや別の端末に移したいときは、下の「ファイルに書き出す・読み込む」から、iPhoneの共有の画面からGoogle Driveや「ファイル」に自分で保存できる（日ごとの収支と、お店の一覧を別々のファイルに書き出す。お店の名前・レート・メモは、お店の一覧のファイルに入る）。</p>
+<main id="v-money" class="view"><section id="money-today" class="lprof mtd"></section>
 <section id="ledger"><h2>収支の記録（日ごと）</h2>
-<p class="hint">記録はこの端末の中だけ。どこにも送らない。今日の利用状況と同じ記録で、ここで直したり消したりすると今日の欄にもそのまま出る。交換した枚数と受け取った額を入れた日は、受け取った額から使った額を引いて収支を出す。交換の前は、持ち枚数（台とユニットの両方）と換金のレートがそろえば、収支の目安が出る。別の画面（タブ）で変えた内容も、書き込む前に読み直して合わせる。</p>
 <div id="ledlist"></div>
 <details class="pkref mfold" id="money-files"><summary>ファイルに書き出す・読み込む</summary><p class="hint" id="led-expn"></p><div class="row"><button type="button" id="led-exp">ファイルに書き出す</button><button type="button" id="led-imp">ファイルから読み込む</button></div>
 <input type="file" id="led-file" accept=".csv,text/csv,text/plain" hidden><div id="led-expf" class="ledask" hidden><b>書き出せなかった（共有の画面でエラーになった）</b><p class="hint">記録はそのまま。下のボタンでファイルとして保存するか、もう一度「書き出す」ボタンを押してね。</p><div class="budb"><button type="button" id="led-expd">ファイルとして保存する</button></div></div>
@@ -224,7 +223,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 </section><details class="pkref mfold" id="shopsbox"><summary>お店ごとの記録</summary><section id="shops"><h2>お店ごとの記録<small class="h2s">設定判定には使いません</small></h2>
 <p class="hint">今日の利用状況で「今日のお店」を選んだ日が、お店ごとにまとまる。記録はこの端末の中だけ。どこにも送らない。お店の一覧（名前・レート・メモ）は、「ファイルに書き出す・読み込む」で一緒に書き出して残せる。</p>
 <div id="shoplist"></div>
-<p class="hint">チャンス日とふつうの日の収支のちがいは、行った日数が少ないうちは、たまたまの差がとても大きい。お店が設定を変えたかどうかは、これでは分からない。</p></section></details></main>
+<p class="hint">チャンス日とふつうの日の収支のちがいは、行った日数が少ないうちは、たまたまの差がとても大きい。お店が設定を変えたかどうかは、これでは分からない。</p></section></details><details class="pkref mfold" id="money-about"><summary>収支の記録について（計算のしかた・保存のしかた）</summary><p class="hint">使ったお金と収支、お店ごとの記録。この端末の中だけに残る。残したいときや別の端末に移したいときは、下の「ファイルに書き出す・読み込む」から、iPhoneの共有の画面からGoogle Driveや「ファイル」に自分で保存できる（日ごとの収支と、お店の一覧を別々のファイルに書き出す。お店の名前・レート・メモは、お店の一覧のファイルに入る）。</p><p class="hint">記録はこの端末の中だけ。どこにも送らない。今日の利用状況と同じ記録で、ここで直したり消したりすると今日の欄にもそのまま出る。交換した枚数と受け取った額を入れた日は、受け取った額から使った額を引いて収支を出す。交換の前は、持ち枚数（台とユニットの両方）と換金のレートがそろえば、収支の目安が出る。別の画面（タブ）で変えた内容も、書き込む前に読み直して合わせる。</p></details></main>
 
 <main id="v-lib" class="view"><section>
 <div class="seg"><button type="button" id="d-basic" aria-pressed="false">はじめて</button><button type="button" id="d-list" aria-pressed="true">演出一覧</button><button type="button" id="d-cyc" aria-pressed="false">周期</button><button type="button" id="d-tips" aria-pressed="false">小ネタ</button><button type="button" id="d-glossary" aria-pressed="false">用語</button><button type="button" id="d-about" aria-pressed="false">出典</button></div>
@@ -345,7 +344,7 @@ function persist(){jset(NKEY,ns);jset(YKEY,ys);}
 
 // ---- 画面 ----
 var VIEWS=['nav','res','money','lib'];
-function view(v){document.body.setAttribute('data-v',v);VIEWS.forEach(function(x){$('v-'+x).classList.toggle('cur',x===v);var b=$('n-'+x);if(x===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);}
+function view(v){document.body.setAttribute('data-v',v);VIEWS.forEach(function(x){$('v-'+x).classList.toggle('cur',x===v);var b=$('n-'+x);if(x===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(typeof applyScene==='function')try{applyScene();}catch(x){}window.scrollTo(0,0);}
 VIEWS.forEach(function(v){$('n-'+v).addEventListener('click',function(){view(v);});});
 var DOCS=['basic','list','cyc','tips','glossary','about'];
 function doc(d){DOCS.forEach(function(x){$(x).classList.toggle('cur',x===d);$('d-'+x).setAttribute('aria-pressed',x===d);});}
@@ -374,9 +373,9 @@ var navDraftShow=false;
 function sceneOf(){var st=ns&&ns.step;return st==='start'?'start':st==='pick'?'pick':st==='leave'?'leave':'play';}
 function applyScene(){if(typeof ns!=='object'||!ns||!$('budget'))return;var sc=sceneOf();document.body.setAttribute('data-scene',sc);
  var c=null,L=null,E=null;try{c=cur();L=curLimit();E=qsCurE();}catch(x){}var money=!!c&&(hasMoney(c,L)||!!E);
- var bs=$('bud-set').open,rb=$('rulebox').open,fd=bs&&typeof formDirty==='function'&&formDirty();if(!bs)navDraftShow=false;var formHere=bs&&(sc!=='start'||navDraftShow);
+ var bs=$('bud-set').open,rb=$('rulebox').open,fd=bs&&typeof formDirty==='function'&&formDirty();if(!bs)navDraftShow=false;var onMoney=document.body.getAttribute('data-v')==='money',formHere=bs&&(sc!=='start'||navDraftShow||onMoney);
  var nd=$('navdraft');nd.hidden=!(fd&&!formHere);if(!nd.hidden){var dt=drafts().filter(function(d){return d.w==='top';})[0];$('navdraft-drop').textContent=$('bud-drop').dataset.arm?$('bud-drop').textContent:'入力をやめる（保存しない）';$('navdraft-t').textContent='保存していない入力がある'+(dt?'（'+dt.f.join('、')+'）':'')+'。まだ保存されていないよ';}
- var showLine=sc==='play'||sc==='leave'||(sc==='pick'&&money);$('bud-show').hidden=!showLine;
+ var showLine=!onMoney&&(sc==='play'||sc==='leave'||(sc==='pick'&&money));$('bud-show').hidden=!showLine;
  $('bud-plus').hidden=sc!=='play';$('leavebtn').hidden=!(sc==='play'||(sc==='pick'&&showLine));
  $('budget').hidden=!(showLine||formHere||rb||!$('bud-mig').hidden||!$('leave-ask').hidden||!$('bud-stop').hidden||!$('robar').hidden||!$('draftbar').hidden);
 qsPlace();
@@ -1048,19 +1047,20 @@ function profitInfo(e){if(!e)return {kind:'none',notes:[]};var n=[],u=e.used||0,
  if(hasX(e)){o.kind='actual';o.value=e.xy-u;if(!(u>0))n.push('使った額を0円として計算しているよ');if(e.coin!=null&&e.coin!==e.xc)n.push(e.coin>e.xc?'持ちメダルの記録は'+nf(e.coin)+'枚、交換したのは'+nf(e.xc)+'枚。差の'+nf(e.coin-e.xc)+'枚は収支に入れていないよ':'持ちメダルの記録（'+nf(e.coin)+'枚）と交換した枚数（'+nf(e.xc)+'枚）が違うよ。入れた数字を確かめてね');}
  else if(e.coin!=null&&e.rate>0){o.kind='estimate';o.value=calcProfit(e);if(!(u>0))n.push('使った額を0円として計算しているよ');}
  else if(e.coin!=null){o.kind='pending';o.why='1枚あたりの金額が未入力';}
- else if(e.cm!=null||e.cu!=null){o.kind='pending';o.why=missSide(e)+'が未入力';}
+ else if(e.cm!=null||e.cu!=null){o.kind='pending';o.side=true;o.why=missSide(e)+'が未入力';}
  else if(u>0){o.kind='pending';o.why='持ちメダルや受け取った額は、まだ記録されていない';}
  else o.kind='none';return o;}
-function pText(e){if(e.profit!=null)return '収支 '+sgn(e.profit);if(e.coin==null&&(e.cm!=null||e.cu!=null))return '収支は未確定（'+missSide(e)+'は未入力）';if(e.coin==null)return '収支なし（持ち枚数が未入力）';return '収支なし（レート未入力）';}
+function pText(e){if(e.profit!=null)return (hasX(e)?'収支 ':'概算の収支 ')+sgn(e.profit);if(e.coin==null&&(e.cm!=null||e.cu!=null))return '収支は未確定（'+missSide(e)+'は未入力）';if(e.coin==null)return '収支なし（持ち枚数が未入力）';return '収支なし（レート未入力）';}
 function coinShort(e){if(e.coin!=null)return '持ち '+e.coin+'枚';if(e.cm!=null)return '台 '+e.cm+'枚（ユニットは未入力）';if(e.cu!=null)return 'ユニット '+e.cu+'枚（台の枚数は未入力）';return '';}
 function openLedEdit(d){var e=dayE(d);if(!e)return;ledSigG=null;ledEdit=d;if(!ledStore[d])ledStore[d]={base:leStr(e),draft:null,bad:{},entry:cpE(e)};renderLedger();var f=document.querySelector('#ledlist .ledf');if(f){try{f.scrollIntoView({block:'start'});}catch(x){}}}
 function renderToday(){var el=$('money-today');if(!el)return;el.textContent='';var d=today(),e=dayE(d),pi=profitInfo(e);function row(t,c){el.appendChild(sumEl('p',c||'',t));}
  el.appendChild(sumEl('b','','今日の記録　'+dlab(d)));el.classList.toggle('lpest',pi.kind==='estimate');
- if(pi.kind==='none'){row('今日はまだ金額の記録がないよ。','hint');var b0=document.createElement('button');b0.type='button';b0.className='evb';b0.textContent='使った額・持ち枚数を入れる';b0.onclick=function(){var bs=$('bud-set');bs.open=true;try{bs.scrollIntoView({block:'start'});}catch(x){}};el.appendChild(b0);return;}
+ if(pi.kind==='none'){row('今日はまだ金額の記録がないよ。','hint');var b0=document.createElement('button');b0.type='button';b0.className='evb';b0.textContent='使った額・持ち枚数を入れる';b0.onclick=function(){openBudForm();};el.appendChild(b0);return;}
  if(pi.kind==='actual'){row('今日の収支');row(sgn(pi.value),'lpv');row('使った額　'+yen(pi.used));row('受け取った額　'+yen(pi.received)+'（交換 '+nf(e.xc)+'枚）');}
  else if(pi.kind==='estimate'){row('概算の収支');row(sgn(pi.value),'lpv');row('使った額　'+yen(pi.used));row('持ちメダル　'+nf(e.coin)+'枚 × 1枚'+e.rate+'円');row('入力した枚数で計算した目安。交換結果はまだ入力されていないよ','hint');}
  else{row('今日の収支　未確定');row('使った額　'+yen(pi.used));row(pi.why+'。','hint');}
- pi.notes.forEach(function(t){row(t,'hint');});var b1=document.createElement('button');b1.type='button';b1.className='evb';b1.textContent='今日の記録を直す';b1.onclick=function(){openLedEdit(d);};el.appendChild(b1);}
+ pi.notes.forEach(function(t){row(t,'hint');});var b1=document.createElement('button');b1.type='button';b1.className='evb';b1.textContent=pi.side?'持ちメダルの内訳を直す':'今日の記録を直す';b1.onclick=function(){if(refreshDay()){toast('日付が変わったので、今日の記録を表示し直したよ');return;}if(pi.side)openBudForm(e.cm!=null?'bud-cu':'bud-cm');else openLedEdit(today());};el.appendChild(b1);}
+function openBudForm(fid){if(refreshDay()){toast('日付が変わったので、今日の記録を表示し直したよ');return;}var bs=$('bud-set');bs.open=true;applyScene();setTimeout(function(){var t=fid&&$(fid);try{(t||bs).scrollIntoView({block:t?'center':'start'});}catch(x){}if(t)t.focus();},0);}
 function renderLedger(){renderToday();renderShops();var el=$('ledlist');el.innerHTML='';var real=ledger.slice(),ls=real.slice(),st0=ledEdit?ledStore[ledEdit]:null;
  Object.keys(ledStore).forEach(function(k){var s0=ledStore[k];if((k===ledEdit||s0.draft)&&!real.some(function(x){return x.date===k;}))ls.push({date:k,_ghost:true});});
  ls.sort(function(a,b){return a.date<b.date?1:-1;});
@@ -1181,7 +1181,8 @@ $('led-expd').addEventListener('click',function(){if(expFs.length){expDl();toast
 var ledPend=null,repT=null,readId=0;
 function ledReset(){ledPend=null;ledPendSig=null;clearTimeout(repT);var b=$('led-rep');delete b.dataset.arm;b.textContent='全部置き換える';$('led-ask').hidden=true;$('led-errs').innerHTML='';$('led-add').hidden=false;$('led-new').hidden=false;b.hidden=false;$('led-no').textContent='やめる';$('led-note').textContent='';}
 (function(){if(typeof MutationObserver!=='function')return;['money-files','shopsbox'].forEach(function(id){var dt=$(id);if(!dt)return;new MutationObserver(function(ms){if(dt.open)return;if(ms.some(function(m){return m.target!==dt&&!m.target.hidden&&m.target.closest('details')===dt;}))dt.open=true;}).observe(dt,{attributes:true,attributeFilter:['hidden'],subtree:true});});})();
-function ledShowErr(t,errs){ledReset();$('led-askt').textContent=t;var ul=$('led-errs');errs.slice(0,8).forEach(function(x){var li=document.createElement('li');li.textContent=(x.n?x.n+'行目：':'')+x.why;ul.appendChild(li);});if(errs.length>8){var li=document.createElement('li');li.textContent='ほかに'+(errs.length-8)+'件';ul.appendChild(li);}
+function ledAskScroll(){$('money-files').open=true;setTimeout(function(){try{$('led-ask').scrollIntoView({block:'center'});}catch(x){}},0);}
+function ledShowErr(t,errs){setTimeout(ledAskScroll,0);ledReset();$('led-askt').textContent=t;var ul=$('led-errs');errs.slice(0,8).forEach(function(x){var li=document.createElement('li');li.textContent=(x.n?x.n+'行目：':'')+x.why;ul.appendChild(li);});if(errs.length>8){var li=document.createElement('li');li.textContent='ほかに'+(errs.length-8)+'件';ul.appendChild(li);}
  $('led-add').hidden=true;$('led-new').hidden=true;$('led-rep').hidden=true;$('led-no').textContent='閉じる';$('led-note').textContent='今の記録はそのまま。何も変えていない。';$('led-ask').hidden=false;}
 $('led-imp').addEventListener('click',function(){ledReset();readId++;$('led-file').value='';$('led-file').click();});
 $('led-file').addEventListener('change',function(){ledReset();var f=this.files&&this.files[0];if(!f)return;var my=++readId,rd=new FileReader();
@@ -1191,7 +1192,7 @@ $('led-file').addEventListener('change',function(){ledReset();var f=this.files&&
   var p=parseCSV(dc.t);if(p.errs.length){ledShowErr('このファイルは読み込めない。下の行を直すか、別のファイルを選んでね',p.errs);return;}
   if(!p.es.length){ledShowErr('このファイルには、読み込める日の記録が1つもない',[]);return;}
   ledPend=p.es;ledMeta={zr:p.zr,rr:p.rr,sj:dc.enc==='s'?(p.es.filter(function(e){return e.memo;}).slice(0,3).map(function(e){return '「'+e.memo+'」';}).join('')||'（メモなし）'):null};ledNote();
-  $('led-ask').hidden=false;};
+  $('led-ask').hidden=false;ledAskScroll();};
  rd.readAsArrayBuffer(f);});
 var ledMeta=null,ledPendSig=null;
 function ledNote(){var es=ledPend;if(!es)return;ledPendSig=JSON.stringify(ledger)+'|'+mhSig();var Hn=mhLoad();var nw=0,ov=0,bk=0,bl=0,inF={};es.forEach(function(e){inF[e.date]=1;var o=dayE(e.date);if(o||Hn[e.date]){ov++;if(o&&(o.cm!=null||o.cu!=null)){if(bdKeep(e,o,e._w))bk++;else if(e.cm==null&&e.cu==null&&!isEmptyE(e))bl++;}}else nw++;});var gs={};ledger.forEach(function(x){if(!inF[x.date])gs[x.date]=1;});Object.keys(Hn).forEach(function(d){if(!inF[d])gs[d]=1;});var gone=Object.keys(gs).length,hBlank=es.filter(function(e){return e._w===13&&!(e.mh&&e.mh.length)&&Hn[e.date];}).length;
