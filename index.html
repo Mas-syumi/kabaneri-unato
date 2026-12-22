@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v112</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v113</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -1359,7 +1359,8 @@ function ruleLines(ce,G,L,c){var r=[];
  if(rule.m)r.push('メモ：'+rule.m);
  return r;}
 var FSHORT={lamp:'1G目のCZアイコンが点いた',sakura:'背景が桜',kaimon:'背景が海門城',rinne:'おみくじで強い結果'};
-$('sitbox').addEventListener('toggle',function(){if(!$('sitbox').open&&ns.step==='check')setTimeout(chkPlace,60);});
+// 場面の欄を閉じたら置き場所を決め直す。ボタンが今見えていれば動かさない。動かしたら、場面の欄の位置が変わらないように画面を戻す
+$('sitbox').addEventListener('toggle',function(){if($('sitbox').open||ns.step!=='check')return;setTimeout(function(){var sb=$('sitbox'),cg=document.querySelector('.chkgo');if(!sb||!cg||ns.step!=='check')return;var r=cg.getBoundingClientRect(),nb=$('bn').getBoundingClientRect().top;if(r.top>=0&&r.bottom<=nb)return;var t0=sb.getBoundingClientRect().top;chkPlace();var d=sb.getBoundingClientRect().top-t0;if(d)window.scrollBy(0,d);},60);});
 function sitPlace(){var sb=$('sitbox'),sec=$('ymat2');if(!sb||!sec)return;var sm=sb.querySelector('summary'),now=!!(ys.s||ys.u);
  if(sb.nextElementSibling!==sec)sec.parentNode.insertBefore(sb,sec);
  var fl=Object.keys(FSHORT).filter(function(f){return ys.f[f];}).map(function(f){return FSHORT[f];});
