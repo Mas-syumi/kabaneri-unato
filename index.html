@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v114</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v115</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -345,7 +345,7 @@ function persist(){jset(NKEY,ns);jset(YKEY,ys);}
 // ---- 画面 ----
 var VIEWS=['nav','res','money','lib'];
 function view(v){document.body.setAttribute('data-v',v);VIEWS.forEach(function(x){$('v-'+x).classList.toggle('cur',x===v);var b=$('n-'+x);if(x===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(typeof applyScene==='function')try{applyScene();}catch(x){}window.scrollTo(0,0);}
-VIEWS.forEach(function(v){$('n-'+v).addEventListener('click',function(){view(v);});});
+VIEWS.forEach(function(v){$('n-'+v).addEventListener('click',function(){view(v);if(v==='nav'&&ns.step==='check')stepScroll();});});
 var DOCS=['basic','list','cyc','tips','glossary','about'];
 function doc(d){DOCS.forEach(function(x){$(x).classList.toggle('cur',x===d);$('d-'+x).setAttribute('aria-pressed',x===d);});}
 DOCS.forEach(function(d){$('d-'+d).addEventListener('click',function(){doc(d);});});
@@ -385,7 +385,7 @@ qsPlace();
 function alertMix(){if(typeof sumRefresh==='function')sumRefresh();var nl=$('navlim'),ne=$('navend');if(!nl||!ne)return;var old=$('navlim-end');if(old)old.remove();var i=typeof endInfo==='function'?endInfo():null,on=!!i&&i.min<=15;
  if(!nl.hidden&&on){var sp=document.createElement('span');sp.id='navlim-end';sp.style.display='block';sp.textContent=endTxt(i)+'。';nl.appendChild(sp);ne.hidden=true;}else{ne.hidden=!on;}}
 // やめるか考えたいとき：ボタンが最初の画面に入るなら今の状況の下、入らなければ上（文書の位置で測る）
-function chkPlace(){var st=STEPS.check,cg=st&&st.querySelector('.chkgo'),ym=$('ymat');if(!cg||!ym||ns.step!=='check')return null;ym.parentNode.insertBefore(cg,ym.nextSibling);var y=window.scrollY,tA=!$('navlim').hidden?$('navlim'):!$('navend').hidden?$('navend'):null,cap=(tA||st.querySelector('h2')).getBoundingClientRect().top+y-8,bot=cg.getBoundingClientRect().bottom+y,room=$('bn').getBoundingClientRect().top-8;if(bot-Math.max(0,cap)<=room)return null;ym.parentNode.insertBefore(cg,ym);return {cap:cap};}
+function chkPlace(){var st=STEPS.check,cg=st&&st.querySelector('.chkgo'),ym=$('ymat');if(!cg||!ym||ns.step!=='check')return null;ym.parentNode.insertBefore(cg,ym.nextSibling);var y=window.scrollY,tA=!$('navlim').hidden?$('navlim'):!$('navend').hidden?$('navend'):null,cap=(tA||st.querySelector('h2')).getBoundingClientRect().top+y-8,bot=cg.getBoundingClientRect().bottom+y,rb=$('robar'),rh=rb.hidden?0:rb.offsetHeight,room=$('bn').getBoundingClientRect().top-8-rh;if(bot-Math.max(0,cap)<=room)return null;ym.parentNode.insertBefore(cg,ym);return {cap:cap-rh};}
 function stepScroll(){window.scrollTo(0,0);if(!$('v-nav').classList.contains('cur'))return;var st=STEPS[ns.step];if(!st)return;try{applyScene();}catch(x){}
  if(ns.step==='check'){var pc=chkPlace();if(pc){window.scrollTo(0,Math.max(0,pc.cap));return;}}
  if(ns.step==='stend'&&$('navlim').hidden&&$('navend').hidden){var ph=st.querySelector('.ph')||st;window.scrollTo(0,Math.max(0,ph.getBoundingClientRect().top-8));return;}
@@ -1472,7 +1472,7 @@ function stashDraft(){var d={};
  if(d.money||d.led)roDraft=d;$('ro-draft').hidden=!roDraft;}
 function showDraftBar(){var b=$('draftbar');if(!roDraft){b.hidden=true;return;}var t=[];if(roDraft.money)t.push('今日の利用状況の入力欄（'+dlab(roDraft.money.date)+'の分。書きかけ：'+roDraft.money.ch.join('・')+'）');if(roDraft.led)t.push('日ごとの記録の「直す」（'+Object.keys(roDraft.led.store).filter(function(k){return roDraft.led.store[k].draft;}).map(dlab).join('・')+'）');
  $('draft-t').textContent=t.join('、')+'。書きかけを戻すと、保存するときに今の記録とくらべて、違うところがあれば確認を出す。';b.hidden=false;}
-function setRO(on){if(on){stashDraft();reloadState();if(typeof sumClose==='function')sumClose();}roMode=on;$('robar').hidden=!on;document.body.classList.toggle('ro',on);
+function setRO(on){if(on){stashDraft();reloadState();if(typeof sumClose==='function')sumClose();}roMode=on;$('robar').hidden=!on;document.body.classList.toggle('ro',on);if(ns&&ns.step==='check'&&$('v-nav').classList.contains('cur'))setTimeout(stepScroll,0);
  document.querySelectorAll('input,select,textarea').forEach(function(el){if(on){if(!el.disabled){el.disabled=true;el.dataset.ro='1';}}else if(el.dataset.ro){el.disabled=false;delete el.dataset.ro;}});}
 var RO_OK='.pkdet,#sumx,.sumback,.sumgo,.gocyc,#rulego,#rulego2,.gobasic,.gotip,.thm button,#ro-take,#draft-use,#draft-drop,#n-nav,#n-res,#n-money,#n-lib,.seg button,.dref,.goglo,.ledgo,.ctgo,#led-exp,#led-expd,[data-go]';
 function roBlock(ev){if(!roMode&&canWrite())return;var t=ev.target.closest&&ev.target.closest('button,.card,input,select,textarea,label,a');if(!t)return;
