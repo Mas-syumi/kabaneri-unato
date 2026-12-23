@@ -762,7 +762,7 @@ function eDesc(e){if(!e||isEmptyE(e))return '記録なし';var t='使った '+ye
 function curLimit(){return dayset.date===shownDate?dayset.limit:null;}
 var MSG_FAIL='保存できなかった。この画面を閉じると、今の入力は消える。端末の空き容量を確かめて、もう一度押してね。';
 var MSG_DAY='日付が変わったので、今日の欄を新しい日にした。確かめてから、もう一度押してね';
-function commit(nl,ds){var H=mhPlan(nl);if(!jset(LKEY,nl))return false;if(ds&&!jset(DKEY,ds)){jset(LKEY,ledger);return false;}if(H&&!jset(HKEY,H)){jset(LKEY,ledger);if(ds)jset(DKEY,dayset);return false;}ledger=nl;if(ds)dayset=ds;return true;}
+function commit(nl,ds){var H=mhPlan(nl);if(!jset(LKEY,nl))return false;if(ds&&!jset(DKEY,ds)){jset(LKEY,ledger);return false;}if(H&&!jset(HKEY,H)){jset(LKEY,ledger);if(ds)jset(DKEY,dayset);return false;}ledger=nl;if(ds)dayset=ds;if(ds&&ds.limit!=null){try{localStorage.removeItem(QKEY);}catch(x){}}return true;}
 function withDay(e,base){var nl=(base||ledger).filter(function(x){return x.date!==e.date;});if(!isEmptyE(e))nl.push(e);return nl;}
 function yen(n){return n.toLocaleString('ja-JP')+'円';}
 function sgn(v){return (v>=0?'＋':'−')+yen(Math.abs(v));}
@@ -1322,7 +1322,7 @@ var QFAIL='保存できなかった（端末の空き容量を確かめてね）
 function qsPut(ch,msg){var er=$('qs-err');er.hidden=true;reloadAll();var t=today(),same=dayset.date===t,ds={date:t,limit:same?dayset.limit:null,rate:same?dayset.rate:null,end:same?dayset.end:null};var diff=false;Object.keys(ch).forEach(function(k){if(ds[k]!==ch[k]){ds[k]=ch[k];diff=true;}});
  if(diff&&!commit(ledger,ds)){reloadAll();qsRender();er.textContent=QFAIL;er.hidden=false;return false;}if('limit' in ch)qsLimOpen=false;if('end' in ch)qsEndOpen=false;if('limit' in ch&&fBase&&formDate===t&&!fDirty('lim')){$('bud-lim').value=ch.limit==null?'':String(ch.limit);fBase.lim=fVal('lim');}renderMoney();renderLedger();qsRender();if(msg)toast(msg);return true;}
 function qsSetLim(lim){var oq=null;if(lim===null){try{oq=localStorage.getItem(QKEY);}catch(x){}if(!jset(QKEY,{skip:today()})){var er=$('qs-err');er.textContent=QFAIL;er.hidden=false;return false;}}
- if(!qsPut({limit:lim},lim!=null?'予算 '+yen(lim)+' を保存':'予算なしを保存')){if(lim===null){try{if(oq==null)localStorage.removeItem(QKEY);else localStorage.setItem(QKEY,oq);}catch(x){}}return false;}return true;}
+ if(!qsPut({limit:lim},lim!=null?'予算 '+yen(lim)+' を保存':'予算を「決めない」にした')){if(lim===null){try{if(oq==null)localStorage.removeItem(QKEY);else localStorage.setItem(QKEY,oq);}catch(x){}}return false;}return true;}
 function qsEndSave(){var v=$('qs-end').value,er=$('qs-eerr');er.hidden=true;if(v!==''&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)){er.textContent='時刻を入れてね（例：18:00）';er.hidden=false;return false;}
  reloadAll();var cE=qsCurE();if(qsEndDirty&&cE!==qsEndBase&&!qsEndWarned){qsEndWarned=true;qsEndBase=cE;er.textContent=(cE?'別の画面で終了予定が '+cE+' に変わった':'別の画面で終了予定が消された')+'。'+(v?v:'空欄')+'にするなら、もう一度押してね';er.hidden=false;try{$('qs-end').scrollIntoView({block:'center'});}catch(x){}return false;}if(!qsPut({end:v||null},v?'終了予定 '+v+' を保存':'終了予定を消した')){return false;}qsEndDirty=false;qsEndWarned=false;qsEndBase=null;return true;}
 // 終了予定が近づいたら・過ぎたら、画面の上で知らせる（15分前から）
@@ -1388,7 +1388,7 @@ function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!
  function P(t,b){var q=document.createElement('p');if(b){var bb=document.createElement('b');bb.textContent=b;q.appendChild(bb);}q.appendChild(document.createTextNode(t));el.appendChild(q);}
  el.className='yrule'+(hit?' hit':'');var h=document.createElement('h3');var more=over&&c.used>L;h.textContent=cyc&&over?(st==='0'&&ns.step!=='after0'?(more?'使った額が、決めた上限より多いよ':'決めた上限に届いたよ'):(more?'決めた区切りに来て、使った額も決めた上限より多いよ':'決めた区切りに来て、決めた上限にも届いたよ')):cyc?(st==='150'&&stg===2?'決めていた1周期が終わったよ':st==='300'&&stg===3?'2周期目が終わったよ':st==='0'?(ns.step==='after0'?'自分で決めた区切りに来たよ':'打つ前に決めたルール'):'決めた区切りに来たよ'):over?(more?'使った額が、決めた上限より多いよ':'決めた上限に届いたよ'):'打つ前に決めたルール';if(cmp)h.textContent='決めていた2周期目は終了済み';el.appendChild(h);
  if(tt)P(tt+(pend?' → '+pend:''),'やめ時：');
- if(c)P(yen(c.used)+(L!=null?limTxt(c.used,L):'（予算 '+noLim()+'）'),'使った額：');
+ if(c)P(yen(c.used)+(L!=null?limTxt(c.used,L):'（上限 '+noLim()+'）'),'使った額：');
  if(ys.f&&rule.sg==='no'&&cyc&&!(pend.indexOf('延ばさない')>=0))P('手がかりが出ても延ばさない','決めたこと：');
  if(rule.m)P(rule.m,'メモ：');P('続けるかやめるかは自分で決めてね。');
  var ev=document.createElement('div');ev.className='evs';if(hit){var b1=document.createElement('button');b1.type='button';b1.className='evb main';b1.textContent='帰る前の確認へ';b1.addEventListener('click',askLeave);ev.appendChild(b1);}
@@ -1404,7 +1404,7 @@ function yruleInto(){if(typeof STEPS!=='object'||!STEPS||typeof ns!=='object'||!
 document.querySelectorAll('#qs [data-lim]').forEach(function(b){b.addEventListener('click',function(){qsOwnHide();qsSetLim(+b.dataset.lim);});});
 $('qs-own').addEventListener('click',function(){$('qs-err').hidden=true;$('qs-oerr').hidden=true;reloadAll();var L=qsCurL();$('qs-ownbox').hidden=false;$('qs-limin').value=L!=null?String(L):'';qsOwnDirty=false;qsOwnBase=L;qsOwnWarned=false;$('qs-limin').focus();});
 function qsOErr(m){var e=$('qs-oerr');e.textContent=m;e.hidden=false;try{$('qs-limin').scrollIntoView({block:'center'});}catch(x){}$('qs-limin').focus();}
-function qsOwnSave(force){$('qs-oerr').hidden=true;var k=chkNum($('qs-limin').value,'used','予算');if(k.err||!(k.v>0)){qsOErr((k.err||'予算の額を入れてね（1円以上の整数）')+'。'+(qsCurL()!=null?'今の予算は '+yen(qsCurL())+' のまま':'予算は決めていないまま'));return false;}
+function qsOwnSave(force){$('qs-oerr').hidden=true;var k=chkNum($('qs-limin').value,'used','予算');if(k.err||!(k.v>0)){qsOErr((k.err||'予算の額を入れてね（1円以上の整数）')+'。'+(qsCurL()!=null?'今の予算は '+yen(qsCurL())+' のまま':'予算は「'+noLim()+'」のまま'));return false;}
  if(!force){reloadAll();var L=qsCurL();if(L!==qsOwnBase){if(qsOwnWarned){qsOwnHide();toast('予算は'+(L!=null?' '+yen(L):'なし')+' のまま（入力した額は保存していない）');return true;}qsOwnWarned=true;qsOErr('入力している間に、別の画面で予算が'+(L!=null?' '+yen(L):'なし')+' に変わった。'+yen(k.v)+' にするなら「この額にする」を押してね。押さずに進むと、今の予算のままにする');return false;}}
  if(qsSetLim(k.v)){qsOwnHide();return true;}var er=$('qs-err');if(!er.hidden)qsOErr(er.textContent);return false;}
 $('qs-ownok').addEventListener('click',function(){qsOwnSave(true);});$('qs-limin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();reloadAll();var L=qsCurL();if(L!==qsOwnBase){qsOErr('入力している間に、別の画面で予算が'+(L!=null?' '+yen(L):'なし')+' に変わった。入力した額にするなら「この額にする」を押してね');return;}qsOwnSave(true);}});$('qs-limin').addEventListener('input',function(){if(!qsOwnDirty&&!qsEndDirty)qsDraftDay=today();$('qs-err').hidden=true;$('qs-oerr').hidden=true;qsOwnDirty=true;});
