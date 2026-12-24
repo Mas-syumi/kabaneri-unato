@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v139</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v140</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">帰る</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budtop"><button type="button" id="bud-close0">閉じる</button></div><div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -1489,13 +1489,15 @@ function stashDraft(){var d={};
  if(d.money||d.led)roDraft=d;$('ro-draft').hidden=!roDraft;}
 function showDraftBar(){var b=$('draftbar');if(!roDraft){b.hidden=true;return;}var t=[];if(roDraft.money)t.push('今日の利用状況の入力欄（'+dlab(roDraft.money.date)+'の分。書きかけ：'+roDraft.money.ch.join('・')+'）');if(roDraft.led)t.push('日ごとの記録の「直す」（'+Object.keys(roDraft.led.store).filter(function(k){return roDraft.led.store[k].draft;}).map(dlab).join('・')+'）');
  $('draft-t').textContent=t.join('、')+'。書きかけを戻すと、保存するときに今の記録とくらべて、違うところがあれば確認を出す。';b.hidden=false;}
-function setRO(on){if(on){stashDraft();reloadState();if(typeof sumClose==='function')sumClose();}roMode=on;$('robar').hidden=!on;document.body.classList.toggle('ro',on);document.documentElement.style.setProperty('--rob',(on?$('robar').offsetHeight:0)+'px');if(ns&&ns.step==='check'&&$('v-nav').classList.contains('cur'))setTimeout(stepScroll,0);
+// 読み取り専用の帯の高さを --rob に入れる（画面の幅や中の文で変わるので、押すたびに測り直す）
+function robFit(){var r=$('robar');document.documentElement.style.setProperty('--rob',(r.hidden?0:r.offsetHeight)+'px');}
+function setRO(on){if(on){stashDraft();reloadState();if(typeof sumClose==='function')sumClose();}roMode=on;$('robar').hidden=!on;document.body.classList.toggle('ro',on);robFit();if(ns&&ns.step==='check'&&$('v-nav').classList.contains('cur'))setTimeout(stepScroll,0);
  document.querySelectorAll('input,select,textarea').forEach(function(el){if(on){if(!el.disabled){el.disabled=true;el.dataset.ro='1';}}else if(el.dataset.ro){el.disabled=false;delete el.dataset.ro;}});}
-var RO_OK='.pkdet,#sumx,.sumback,.sumgo,.gocyc,#rulego,#rulego2,.gobasic,.gotip,.thm button,#ro-take,#draft-use,#draft-drop,#n-nav,#n-res,#n-money,#n-lib,.seg button,.dref,.goglo,.ledgo,.ctgo,#led-exp,#led-expd,[data-go]';
-function roBlock(ev){if(!roMode&&canWrite())return;var t=ev.target.closest&&ev.target.closest('button,.card,input,select,textarea,label,a');if(!t)return;
- if(t.closest('#diag')||t.closest('summary')||t.closest('#robar')||t.matches(RO_OK))return;
+var RO_OK='.g1open,.pkdet,#sumx,.sumback,.sumgo,.gocyc,#rulego,#rulego2,.gobasic,.gotip,.thm button,#ro-take,#draft-use,#draft-drop,#n-nav,#n-res,#n-money,#n-lib,.seg button,.dref,.goglo,.ledgo,.ctgo,#led-exp,#led-expd,[data-go]';
+function roBlock(ev){if(roMode)robFit();if(!roMode&&canWrite())return;var t=ev.target.closest&&ev.target.closest('button,.card,input,select,textarea,label,a');if(!t)return;
+ if(t.closest('#diag')||t.closest('#g1')||t.closest('summary')||t.closest('#robar')||t.matches(RO_OK))return;
  if(canWrite()){setRO(false);return;}
- ev.preventDefault();ev.stopPropagation();if(!roMode)setRO(true);toast('この画面では記録を変えられない（別の画面で開いている）');try{$('robar').scrollIntoView({block:'start'});}catch(e){}}
+ ev.preventDefault();ev.stopPropagation();if(!roMode)setRO(true);toast('この画面では記録を変えられない（別の画面で開いている）');var rr=$('robar').getBoundingClientRect();if(rr.height&&rr.top>=0&&rr.top<$('bn').getBoundingClientRect().top)return;/* 帯がもう見えていれば動かさない */try{$('robar').scrollIntoView({block:'start'});}catch(e){}}
 document.addEventListener('click',roBlock,true);document.addEventListener('input',roBlock,true);document.addEventListener('change',roBlock,true);
 window.addEventListener('storage',function(ev){if(ev.key===OKEY||ev.key===null){if(!canWrite()&&!roMode)setRO(true);return;}if(roMode&&ev.key&&ev.key.indexOf('kabaneri-unato-')===0&&ev.key!==TKEY)reloadState();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!canWrite()&&!roMode)setRO(true);});
