@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v131</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v132</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">今日はもう帰りたい</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -363,7 +363,7 @@ function goStep(nx,then){var t0=ns.then;
  if(nx==='check'){var sb=$('sitbox');if(sb)sb.open=false;if(ns.step!=='check'&&!(ns.step==='leave'&&ns.ret==='check'&&!ns.lret&&STEPS[ns.cret]&&ns.cret!=='check'&&ns.cret!=='leave')){if(ns.ret==='check')ns.ret=STEPS[ns.cret]&&ns.cret!=='check'&&ns.cret!==ns.step?ns.cret:'normal';ns.cret=ns.step;ns.cthen=t0||null;ns.cr=ns.ret;}}
  if(nx==='leave'&&ns.step!=='leave'&&ns.step!=='check'){if(STEPS[ns.step]&&STEPS[ns.step].dataset.auto){ns.lret=ns.step;ns.lthen=t0||null;}else{delete ns.lret;delete ns.lthen;}}else if(nx!=='leave'&&nx!=='check'){delete ns.lret;delete ns.lthen;}
  if(nx!=='normal'&&nx!=='check'&&nx!=='leave')ns.unk=0;
- if(nx==='stend')gOld();
+ if(nx==='stend')hitClr();
  ns.step=nx;if(ns.ret===nx)ns.ret='normal';}
 function newGame(){if(!machNew({},{m:[],i:[]},'',function(){hist=[];ns={step:'start',ret:'normal',bret:'normal',then:null};ys={s:null,f:{},c:null};save();persist();}))return;render();view('nav');var h=$('help');if(h)h.open=false;toast('この台の演出記録を消して最初からにした。収支の記録は残っている（↶で戻せる）');}
 document.querySelectorAll('.newg').forEach(function(b){var lab=b.textContent;b.addEventListener('click',function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent=lab;newGame();}else{b.dataset.arm=1;b.textContent='もう一度押すと記録を消して最初から';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent=lab;}},3000);}});});
@@ -404,7 +404,7 @@ document.querySelectorAll('.evb:not(.newg):not(.act)').forEach(function(b){b.add
  if(b.dataset.flag){ys.f[b.dataset.flag]=true;}
  if(b.dataset.pass){ys.p=+b.dataset.pass;}
  // 2周期目が終わった知らせ：記録した直後は大きく、次の出来事のあとは小さく、ボーナスで消す
- if((ns.step==='bpick'&&/^b/.test(flowOf('bpick',b.dataset.next)||''))||(b.dataset.next==='st'&&ns.step!=='st')){ys.p=0;ys.pn=0;gOld();}/* ボーナスの種類を選んだ・連チャンに入ったら、当たる前の周期の記録を消す */else if(b.dataset.pass==='2')ys.pn=1;else if(ys.pn===1)ys.pn=2;
+ if((ns.step==='bpick'&&/^b/.test(flowOf('bpick',b.dataset.next)||''))||(b.dataset.next==='st'&&ns.step!=='st'))hitClr();/* ボーナスの種類を選んだ・連チャンに入ったら、当たる前の周期の記録を消す */else if(b.dataset.pass==='2')ys.pn=1;else if(ys.pn===1)ys.pn=2;
  if(b.dataset.next){goStep(b.dataset.next,b.dataset.then);}
  persist();render();
  var hp=b.closest('details.help');if(hp)hp.open=false;
@@ -421,10 +421,12 @@ document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click
 // 1つ戻す：何を戻したかを言葉で出す。戻せるものがなければそう言う
 // 入れたゲーム数を「未確認」にする（ボーナスの種類を選んだ・連チャンに入った・連チャンが終わったとき）
 function gOld(){if(rule.g!==''&&rule.x!=='1'){rule.x='1';saveRule();}}
+// 当たった・連チャンが終わったあとは、その前の周期の記録とゲーム数は使えない
+function hitClr(){ys.p=0;ys.pn=0;gOld();}
 function phOf(st){if(st==='check')return '続けるか迷ったら';var e=STEPS[st]&&STEPS[st].querySelector('.ph');if(e)return e.textContent;var N={start:'最初の画面',pick:'台選びガイド'};if(N[st])return N[st];var h=STEPS[st]&&STEPS[st].querySelector('h2');return h?h.textContent:st;}
 var undoArm=0,undoT=null;
 function undo(){var oh=hist.slice(),ost=ns.step,did=false,gone=null;
- if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;save();persist();}))return;}else if(rule.x==='1'&&p.x!=='1'&&p.g===rule.g){rule.x='';saveRule();}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;did=true;if(hist.length<oh.length)gone=oh[oh.length-1];}
+ if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g,p.x))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;save();persist();}))return;}else if(rule.x==='1'&&p.x!=='1'&&p.g===rule.g){rule.x='';saveRule();}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;did=true;if(hist.length<oh.length)gone=oh[oh.length-1];}
  else{for(var i=hist.length-1;i>=0;i--){if(D[hist[i]]||isFlow(hist[i])){gone=hist[i];hist.splice(i,1);did=true;break;}}}
  if(!did){toast('戻せるものはない（まだ何も押していない）');return;}
  save();persist();render();var m=[];if(gone&&D[gone])m.push('「'+(D[gone].ev||D[gone].label)+'」の記録を取り消した');else if(gone&&isFlow(gone))m.push('「'+FLOW[flowP(gone).k]+'」の記録を取り消した');if(ns.step!==ost)m.push('場面を「'+phOf(ns.step)+'」に戻した');
@@ -955,7 +957,7 @@ $('lx-x-no').addEventListener('click',function(){lxBoxHide();lxThen=0;lxShow();$
 $('bend-unk').addEventListener('click',function(){ns.unk=1;persist();render();});
 // どのボーナス？：種類が分からなかったかを覚えておく（ボーナスが終わって通常に戻ったときの行き先に使う）
 document.querySelectorAll('.step[data-step="bpick"] .evb[data-next]').forEach(function(b){b.addEventListener('click',function(){if(roMode)return;var v=b.dataset.next==='bend'?1:b.dataset.next==='shunjoB'?0:2;if((ns.bu||0)!==v){ns.bu=v;persist();render();}});});
-$('unk-st').addEventListener('click',function(){snap();goStep('st');persist();render();toast('連チャン中（ST）にした');});
+$('unk-st').addEventListener('click',function(){snap();hitClr();goStep('st');persist();render();toast('連チャン中（ST）にした');});
 $('unk-ok').addEventListener('click',function(){if(ns.bu&&ns.bret!=='st'){snap();ns.unk=0;goStep('shunjo');persist();render();return;}snap();ns.unk=0;persist();render();});
 $('leave-coin').addEventListener('click',function(){leaveFrom='coin';var was=!!fBase;$('bud-set').open=true;applyScene();if(!was)fillForm();try{$('bud-set').scrollIntoView({block:'start'});}catch(x){}var t=$('bud-cm');if(t)t.focus();});
 $('bud-sum').addEventListener('click',function(){if(!$('bud-set').open&&!fBase)fillForm();});
@@ -1334,8 +1336,8 @@ setInterval(function(){renderEnd();if(!$('qs').hidden)qsRender();},30000);
 // 台ごとの値（ゲーム数・初当たり・CZ・今のゲーム数）は、3つとも保存できたときだけ変える。途中で失敗したら元に戻す
 var MFAIL='保存できなかった（端末の空き容量を確かめてね）。台の記録は前のまま';
 function machSig(){return JSON.stringify([ctr||{},cz,rule.g==null?'':String(rule.g)]);}
-function machPut(nct,nz,ng){ng=ng==null?'':String(ng);var ks=[CKEY,ZKEY,RKEY],old=ks.map(function(k){try{return localStorage.getItem(k);}catch(e){return null;}});var nr=JSON.parse(JSON.stringify(rule));nr.g=ng;nr.x='';
- if(jset(CKEY,nct)&&jset(ZKEY,nz)&&jset(RKEY,nr)){ctr=nct;cz=nz;rule.g=ng;rule.x='';renderCounter();renderCz();var ge=$('ym-g');if(ge)ge.value=ng;if(typeof updMat==='function')updMat();return true;}
+function machPut(nct,nz,ng,nx){ng=ng==null?'':String(ng);nx=nx==='1'&&ng!==''?'1':'';/* nx：前の台に戻すとき、ゲーム数の「未確認」も戻す */var ks=[CKEY,ZKEY,RKEY],old=ks.map(function(k){try{return localStorage.getItem(k);}catch(e){return null;}});var nr=JSON.parse(JSON.stringify(rule));nr.g=ng;nr.x=nx;
+ if(jset(CKEY,nct)&&jset(ZKEY,nz)&&jset(RKEY,nr)){ctr=nct;cz=nz;rule.g=ng;rule.x=nx;renderCounter();renderCz();var ge=$('ym-g');if(ge)ge.value=ng;if(typeof updMat==='function')updMat();return true;}
  ks.forEach(function(k,i){try{if(old[i]==null)localStorage.removeItem(k);else localStorage.setItem(k,old[i]);}catch(e){}});return false;}
 // 台を変える・消す・戻す：演出の記録・場面・台の数字（6つの保存先）を、全部保存できたときだけ変える。どれか失敗したら全部元に戻す
 function cl(o){return JSON.parse(JSON.stringify(o));}
