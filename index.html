@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v143</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v144</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">帰る</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budtop"><button type="button" id="bud-close0">閉じる</button></div><div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -649,19 +649,23 @@ document.querySelectorAll('.pk-sit').forEach(function(b){b.addEventListener('cli
  ['pk-name','pk-g','pk-tot','pk-hit','pk-cyc','pk-film','pk-bg'].forEach(function(i){$(i).value='';});pkShow(0,true);sitAt(m);});});
 $('pk-add').addEventListener('click',function(){
  if(picks.length>=3){toast('比較は3台まで。どれかを消してね');return;}
- var m=readPick();if(!m)return;if(pkEmpty(m)){toast('まだ何も答えていないので、比較に入れなかった。台の番号だけでもいいよ');return;}m.at=today();
+ var m=readPick();if(!m)return;if(pkEmpty(m)){toast('まだ何も答えていないので、比較に入れなかった。台の番号だけでもいいよ');return;}m.at=pkAt();
  var np=picks.concat([m]);if(!jset(PKEY,np)){toast('保存できなかった（端末の空き容量を確かめてね）');return;}picks=np;['pk-name','pk-g','pk-tot','pk-hit'].forEach(function(i){$(i).value='';});['pk-cyc','pk-film','pk-bg'].forEach(function(i){$(i).value='';});
  renderPicks();pkShow(0);toast('比較に入れた（'+picks.length+'台目）。次の台も1問目から答えてね');});
 // ---- 1問ずつ進める ----
 var pkq=0;
+// 答えごとに入れた日を覚える。まとめ・比較の「見た日」は、残っている答えのうちいちばん古い日（日が分からない答えがあれば空＝前に見た記録）。台の名前は日で変わらないので数えない
+var pkD={};function pkAt(){var a=null;['pk-cyc','pk-g','pk-film','pk-bg','pk-tot','pk-hit'].forEach(function(i){if($(i).value==='')return;var d=pkD[i]||'';if(a===null||d<a)a=d;});return a===null?today():a;}
+// 日付が変わったとき：比較と、開いているまとめを描き直す（入力と、まとめの中の開閉はそのまま）
+function pkNewDay(){renderPicks();if(pkq!==6)return;var q=function(){return [].slice.call($('pk-sum2').querySelectorAll('details'));},o=q().map(function(d){return d.open;});pkSum();q().forEach(function(d,i){if(i<o.length)d.open=o[i];});}
 function pkEmpty(m){return ['name','cyc','g','film','bg','tot','hit'].every(function(k){return m[k]===''||m[k]==null;});}
 var pkFrom=null;function pkShow(i,quiet){pkq=Math.max(0,Math.min(6,i));if(pkq===5)pkq=6;document.querySelectorAll('#pkwiz .pkq').forEach(function(q){q.hidden=+q.dataset.q!==pkq;});
  $('pk-no').textContent=pkq<5?(pkq+1)+' / 5':'この台のまとめ';$('pk-prev').disabled=pkq===0;$('pk-prev').hidden=pkq===0;pkClrUpd();$('pk-next').hidden=pkq===6;$('pk-next').textContent=pkq===4?'まとめを見る →':'次へ →';$('pk-prev').textContent=pkq===6?'← 答えを直す':'← 前へ';if(pkq===6){var pm=$('pk-more');if(pm&&($('pk-tot').value!==''||$('pk-hit').value!==''||badIn('pk-tot')||badIn('pk-hit')))pm.open=true;}$('pk-tosum').hidden=pkq===6;
  if(pkq===6)pkSum();if(!quiet)pkTop();}
 // 問題の先頭と「次へ」が両方見えていれば画面は動かさない（「次へ」のたびに場所がずれないように）。どちらかが隠れるときだけ動かす
 function pkTop(){try{var w=$('pkwiz'),t=w.getBoundingClientRect().top,p=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||12;var b=(pkq===6?$('pk-prev'):$('pk-next')).getBoundingClientRect().bottom;if(t<p-1||b>$('bn').getBoundingClientRect().top)w.scrollIntoView({block:'start'});}catch(e){}}
-function pkSum(){var el=$('pk-sum'),el2=$('pk-sum2');el.innerHTML='';el2.innerHTML='';var m=readPick(true);if(!m)return;m.at=today();var ob=pkOptBad(),pe=$('pk-moreerr');if(pe){pe.hidden=!ob;pe.textContent=ob;}if(ob)$('pk-more').open=true;
- var h=document.createElement('h3');h.textContent=(m.name||'この台')+'のまとめ';el.appendChild(h);
+function pkSum(){var el=$('pk-sum'),el2=$('pk-sum2');el.innerHTML='';el2.innerHTML='';var m=readPick(true);if(!m)return;m.at=pkAt();var ob=pkOptBad(),pe=$('pk-moreerr');if(pe){pe.hidden=!ob;pe.textContent=ob;}if(ob)$('pk-more').open=true;
+ var h=document.createElement('h3');h.textContent=(m.name||'この台')+'のまとめ';el.appendChild(h);if(m.at!==today()){var od=document.createElement('p');od.className='hint';od.textContent=(m.at?dlab(m.at)+'に見た内容':'前に見た内容')+'が入っている。今は変わっているかもしれない。見直すなら「この台の答えを消して1問目から」で入れ直せるよ。';el.appendChild(od);}
  if(['name','cyc','g','film','bg'].every(function(k){return m[k]===''||m[k]==null;})){var p0=document.createElement('p');p0.className='hint';p0.textContent='台の様子はまだ入力していないよ。分かるものがあれば「答えを直す」から入れられるよ。座る台が決まっているなら、このまま「この台に座った」でいい。';el.appendChild(p0);return;}
  var r=interp(m),seen=[];if(m.g!==''&&m.g!=null)seen.push('今のゲーム数：'+m.g+'G');if(m.cyc)seen.push('周期：'+m.cyc+'周期目');if(m.bg)seen.push('背景：'+BGL[m.bg]);if(m.film!==''&&m.film!=null)seen.push('皮膜レベル：'+m.film);
  function sec(tt,ls,cls,to){if(!ls.length)return;to=to||el;var h4=document.createElement('h4');h4.textContent=tt;to.appendChild(h4);var ul=document.createElement('ul');ls.forEach(function(x){var li=document.createElement('li');if(cls)li.className=cls;li.textContent=x;ul.appendChild(li);});to.appendChild(ul);}
@@ -675,7 +679,7 @@ $('pk-tosum').addEventListener('click',function(){if(!readPick(true))return;pkFr
 ['pk-tot','pk-hit'].forEach(function(i){$(i).addEventListener('change',function(){if(pkq===6)pkSum();});});
 var PKF=['pk-name','pk-g','pk-tot','pk-hit','pk-cyc','pk-film','pk-bg'],pkClrT=null;function pkAny(){return PKF.some(function(i){return $(i).value!=='';});}
 function pkClrUpd(){var b=$('pk-clr');if(!b)return;var on=pkAny();b.hidden=!on;b.parentNode.hidden=!on;if(b.dataset.arm){delete b.dataset.arm;b.textContent='この台の答えを消して1問目から';clearTimeout(pkClrT);}}
-PKF.forEach(function(i){$(i).addEventListener('input',pkClrUpd);$(i).addEventListener('change',pkClrUpd);});
+PKF.forEach(function(i){$(i).addEventListener('input',function(){pkD[i]=today();pkClrUpd();});$(i).addEventListener('change',function(){if(this.tagName==='SELECT')pkD[i]=today();/* 数字の欄のchangeは欄を離れただけでも来るので日を変えない */pkClrUpd();});});
 $('pk-clr').addEventListener('click',function(){var b=this;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='本当に消す？もう一度押すと消える';clearTimeout(pkClrT);pkClrT=setTimeout(function(){delete b.dataset.arm;b.textContent='この台の答えを消して1問目から';},4000);return;}delete b.dataset.arm;clearTimeout(pkClrT);b.textContent='この台の答えを消して1問目から';PKF.forEach(function(i){$(i).value='';});pkShow(0);toast('この台の答えを消した');});
 document.querySelectorAll('#pkwiz input').forEach(function(x){x.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pk-next').click();}});});
 pkShow(0,true);window.addEventListener('load',function(){setTimeout(function(){if(ns.step==='check'||(ns.step==='stend'&&window.scrollY===0))stepScroll();},60);});
@@ -856,11 +860,11 @@ function backToDraft(){$('leave-ask').hidden=true;var d=drafts()[0];if(!d)return
 // 上の入力欄の書きかけ：閉じても残す。捨てるのは「入力をやめる」か保存したときだけ
 function updDraftUI(){var dd=formDirty(),b=$('bud-drop');b.hidden=!dd;if(!dd&&b.dataset.arm){delete b.dataset.arm;b.textContent='入力をやめる（保存しない）';}
  $('bud-sum').textContent=($('bud-show').hidden?'今日の利用状況（上限を決めるならここ）':'上限・使った額を直す')+(dd?'（保存していない入力あり）':'');}
-function refreshDay(){if(shownDate===today())return false;shownDate=today();hideStop();renderMoney();renderLedger();renderPicks();/* 台選びの「◯日に見た」と赤い字 */return true;}
+function refreshDay(){if(shownDate===today())return false;shownDate=today();hideStop();renderMoney();renderLedger();pkNewDay();/* 台選びの「◯日に見た」と赤い字 */return true;}
 function syncAll(){reloadAll();if(!refreshDay()){renderMoney();renderLedger();}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncAll();});window.addEventListener('focus',syncAll);window.addEventListener('pageshow',syncAll);
 window.addEventListener('storage',function(ev){if(ev.key===LKEY||ev.key===DKEY||ev.key===MCOPY||ev.key===HKEY||ev.key===null)syncAll();if(ev.key===CKEY||ev.key===null){var c=jget(CKEY);ctr=c&&typeof c==='object'?c:{};renderCounter();}});
-function renderMoney(){if(shownDate!==today()){shownDate=today();hideStop();}if(typeof updPlusMsg==='function')updPlusMsg();
+function renderMoney(){if(shownDate!==today()){shownDate=today();hideStop();pkNewDay();}if(typeof updPlusMsg==='function')updPlusMsg();
  var c=cur(),L=curLimit(),show=hasMoney(c,L);$('bud-show').hidden=!show;updDraftUI();
  var t=[];if(L!=null)t.push('予算 '+yen(L));else t.push('予算 '+noLim());var E0=typeof qsCurE==='function'?qsCurE():null;if(E0)t.push(E0+'まで');t.push('使った '+yen(c.used));var pt=coinText(c);if(pt)t.push(pt.replace(/^持ち枚数は未入力（収支は出さない）$/,'枚数は未入力'));/* 上の帯は短く。最初の＋1,000円で行が増えないように */if(c.shop)t.unshift(c.shop+(c.chance?'（チャンス日）':''));$('bud-line').textContent=t.join(' ／ ');
  var z=$('bud-zero'),part=c.coin==null&&(c.cm!=null||c.cu!=null);z.hidden=!part||$('bud-set').open;z.textContent=part?missSide(c)+'は0枚（これで確定）':'';
