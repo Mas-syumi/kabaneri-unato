@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v152</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v153</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">帰る</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budtop"><button type="button" id="bud-close0">閉じる</button></div><div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -519,8 +519,8 @@ var SUMD={situ:{
   look:[['ST後1G目に、CZアイコン（無名・生駒のランプ）が点くかを見る','ACE'],['30G目で必ず出るおみくじを見る','AE']],
   diff:[['基本はST後すぐやめる。続けるなら150G（1周期）まで','B'],['基本はST後すぐやめる。無名・生駒のポイントがよほど貯まっていなければ','D'],['CZアイコンの点灯を確かめてやめる','C'],['1G目のアイコン・30Gのおみくじを見て、1周期・2周期で当たらなければやめる','E'],['1・2周期までの期待度を紹介し、ランプ・おみくじ・背景を確かめてから判断する','A']],
   unk:['このあと当たるか（アプリは予測しない）']},
- kakenuke:{spec:[['天井が596G・最大4周期に短くなる','ABCDE']],common:[['次のSTまで続ける、という考え方','ABC']],one:[['ST当選まで追う選択もある、という書き方','E']],unk:['次のSTまでに使う額（アプリは予測しない）','このあと当たるか（アプリは予測しない）']},
- kagenoyuki:{spec:[['天井が596G・最大4周期に短くなる','ABDE']],common:[['次のSTまで続ける、という考え方','AB']],one:[['ST当選まで追う選択もある、という書き方','E']],unk:['次のSTまでに使う額（アプリは予測しない）','このあと当たるか（アプリは予測しない）']},
+ kakenuke:{spec:[['天井が596G・最大4周期に短くなる','ABCDE']],common:[['次のSTまで続ける、という考え方','ABC']],one:[['ST当選まで追う選択もある、という書き方','E']],unk:['次のSTまでに使う額','このあと当たるか（アプリは予測しない）']},
+ kagenoyuki:{spec:[['天井が596G・最大4周期に短くなる','ABDE']],common:[['次のSTまで続ける、という考え方','AB']],one:[['ST当選まで追う選択もある、という書き方','E']],unk:['次のSTまでに使う額','このあと当たるか（アプリは予測しない）']},
  shunjo:{spec:[['ゲーム数と周期はボーナスの前からそのまま引き継ぐ。画面の数字より深いことがある','ABC'],['天井はリセットされない。直前の駆け抜けなどで天井が短くなっていたら、その条件も続く','B']],common:[['引き継いだゲーム数・周期で、天井までの近さを見て判断する','BC']],unk:['ボーナスの前から引き継いだゲーム数が分からなければ、天井までの正確な残り','このあと当たるか（アプリは予測しない）']},
  asaichi_u:{spec:[['設定変更されていれば、天井は596G・最大4周期に短くなる','ACD'],['前日のまま（据え置き）なら、前日までのゲーム数と周期を引き継ぐ。朝から996G・6周期とは限らない','BG']],
   look:[['1・2周期目が150G・300Gちょうどではないところで来たら、設定変更の可能性があるとされる（ポイントで早く来た周期と見分けにくいので参考程度）','AH'],['おみくじはアイテムくじを選ぶ。1〜5回目と5の倍数回目は設定の示唆が出やすい','ABD']],
@@ -555,7 +555,8 @@ function sumCeil(G){var def=ys.s==='kakenuke'||ys.s==='kagenoyuki'||ys.c==='kake
  if(!def&&asa){r.push('設定変更されていた場合：天井は596G・最大4周期'+(G!=null?(G>=596?'（今 '+G+'G。596Gに来ている）':'。今 '+G+'G で、596Gまでの差は '+(596-G)+'G'):''));r.push('前日のままの場合：前日までのゲーム数を引き継ぐので、天井までの残りは分からない');return r;}
  var ce=matCeil();if(!ce)return r;if(ys.s==='shunjo'||ys.c==='shunjo'){r.push(ce.g!=null?(G!=null?'入れた '+G+'G がボーナスの前から引き継いだゲーム数なら、天井（'+ce.g+'G）までの差は '+Math.max(0,ce.g-G)+'G':'天井は'+ce.g+'G。ゲーム数はボーナスの前から引き継ぐ'):'天井のゲーム数は、前の状態によって違う');r.push('引き継いだゲーム数が分からなければ、天井までの正確な残りは分からない（画面の数字より深いことがある）');return r;}var t='天井は'+ce.t.replace(/。.*$/,'');if(ce.g!=null){if(G!=null)t+=G>=ce.g?'。今 '+G+'G（天井のゲーム数に来ている）':'。今 '+G+'G で、天井まであと '+(ce.g-G)+'G（周期の終わりで先に来ることもある）';else t+='。今のゲーム数が分からないので、残りは未確認';}r.push(t);
  return r;}
-function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[open]>summary'),function(x){return x.textContent;}),fa=document.activeElement,fs=fa&&el.contains(fa)&&fa.tagName==='SUMMARY'?fa.textContent:null;el.innerHTML='';var L=null,c=null;try{L=curLimit();c=cur();}catch(x){}var ei=typeof endInfo==='function'?endInfo():null;
+function sumKey(x){return x.getAttribute('aria-label')||x.textContent;}
+function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[open]>summary'),sumKey),fa=document.activeElement,fs=fa&&el.contains(fa)&&fa.tagName==='SUMMARY'?sumKey(fa):null;el.innerHTML='';var L=null,c=null;try{L=curLimit();c=cur();}catch(x){}var ei=typeof endInfo==='function'?endInfo():null;
  function sec(t){var d=sumEl('section','sumsec');d.appendChild(sumEl('h3',null,t));el.appendChild(d);return d;}
  function ul(p,items){var u=sumEl('ul');items.forEach(function(t){u.appendChild(sumEl('li',null,t));});p.appendChild(u);return u;}
  // 知らせ（予算・終了予定）
@@ -589,15 +590,14 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  var s5u=sumEl('ul'),s5=null;if(!shortU){if(inCheck){s5=sumEl('section','sumsec sumunk');s5.appendChild(sumEl('h3',null,'❔ まだ分からないこと'));s5.appendChild(s5u);}else{s2.appendChild(sumEl('p','sumk','まだ分からないこと'));s2.appendChild(s5u);}}
  // 4 攻略サイトの考え方
  if(inCheck&&eb){var fx=sumEl('div','sumfix');fx.appendChild(eb);el.appendChild(fx);}
- var s4=sec('📚 攻略サイトの見方');s4.classList.add('sumsite');s4.appendChild(sumEl('p','sumnote','各サイトの説明を、このアプリで短くまとめているよ。複数のサイトが同じことを書いていても、結果を保証するものではないし、書いていないサイトがあっても反対という意味ではない。続けるかやめるかは、アプリは決めない。'));
+ var s4=sec('📚 攻略サイトの見方');s4.classList.add('sumsite');s4.appendChild(sumEl('p','sumnote','各サイトの説明を短くまとめたもの。結果を保証するものではない。'));
  var blocks=[];if(ys.s&&SUMD.situ[ys.s])blocks.push([Y.situ[ys.s].label,SUMD.situ[ys.s],'s:'+ys.s]);fl.forEach(function(f){if(SUMD.flags[f])blocks.push([Y.flags[f].label,SUMD.flags[f],'f:'+f]);});
  var SUMPT={'s:normal':'サイトによって、連チャンが終わったらすぐを区切りにする見方と、手がかりや周期を確かめてから考える見方がある。150G・300Gの数字は、下の説明にある。','s:asaichi_u':'設定変更されていれば天井が短くなる（596G・最大4周期）とされる。前日のままなら、前日までのゲーム数と周期を引き継ぐ。どちらかは、まだ分からない。','s:asaichi':'設定を変えた手がかりがあっても、変更が確定したわけではない。設定変更されていれば天井が短くなる（596G・最大4周期）とされる。','f:lamp':'近いうちに前ぶれ（前兆）が来るとされる。ボーナスに入るかどうかは別。'};
  if(!blocks.length)el.removeChild(s4);if(s5)el.appendChild(s5);
  var unk=['このあと当たるか（アプリは予測しない）'];
- blocks.forEach(function(b){var bw=sumEl('div','sumblk');bw.appendChild(sumEl('p','sumbt',b[0]));var pk=(b[1].spec||b[1].common||b[1].look||[])[0];if(SUMPT[b[2]])bw.appendChild(sumEl('p','sumpt',SUMPT[b[2]]));else if(pk)bw.appendChild(sumEl('p','sumpt',pk[0]+sumSrc(pk[1])));var bx=sumEl('details','sumdet');bx.appendChild(sumEl('summary',null,'各サイトの説明を見る：'+b[0]));bw.appendChild(bx);SUMK.forEach(function(k){if(k[0]==='unk'){(b[1].unk||[]).forEach(function(t){if(unk.indexOf(t)<0)unk.push(t);});return;}var it=b[1][k[0]];if(!it||!it.length)return;bx.appendChild(sumEl('p','sumk',k[1]));ul(bx,it.map(function(x){return x[0]+sumSrc(x[1]);}));});s4.appendChild(bw);});
+ blocks.forEach(function(b){var bw=sumEl('div','sumblk');bw.appendChild(sumEl('p','sumbt',b[0]));var pk=(b[1].spec||b[1].common||b[1].look||[])[0];if(SUMPT[b[2]])bw.appendChild(sumEl('p','sumpt',SUMPT[b[2]]));else if(pk)bw.appendChild(sumEl('p','sumpt',pk[0]+sumSrc(pk[1])));var bx=sumEl('details','sumdet');var bs=sumEl('summary',null,'各サイトの説明を見る');bs.setAttribute('aria-label','各サイトの説明を見る：'+b[0]);/* 開閉を覚える目印にも使う */bx.appendChild(bs);bw.appendChild(bx);SUMK.forEach(function(k){if(k[0]==='unk'){(b[1].unk||[]).forEach(function(t){if(unk.indexOf(t)<0)unk.push(t);});return;}var it=b[1][k[0]];if(!it||!it.length)return;bx.appendChild(sumEl('p','sumk',k[1]));ul(bx,it.map(function(x){return x[0]+sumSrc(x[1]);}));});s4.appendChild(bw);});
  // 5 今は分からないこと
- if(c&&c.coin==null&&!hasX(c))unk.push('今の持ちメダルの枚数（入れていないので、収支が出せない）');else if(c&&c.coin!=null&&!hasX(c))unk.push('入れた枚数のあとに、持ちメダルが増えたか減ったか（直さない限りアプリには分からない）');
- if(G==null)unk.push('今のゲーム数（分からないので、天井までの残りが出せない）');
+ if(c&&c.coin!=null&&!hasX(c))unk.push('入れた枚数のあとに、持ちメダルが増えたか減ったか（直さない限りアプリには分からない）');
  unk.forEach(function(t){s5u.appendChild(sumEl('li',null,t));});
  // 詳しいもの（たたむ）
  var dt=sumEl('details','sumdet');dt.appendChild(sumEl('summary',null,'各サイトの見解と出典'));var raw=[];
@@ -605,7 +605,7 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  if(ys.s)addR(Y.situ[ys.s].label,Y.situ[ys.s].lines);fl.forEach(function(f){addR(Y.flags[f].label,Y.flags[f].lines);});
  if(raw.length){ul(dt,raw);dt.appendChild(sumEl('p','hint','各サイトの記事を、このアプリで短くまとめたもの。原文そのままではない。'));el.appendChild(dt);}
  var ce0=ys.s?matCeil():null,rl=ruleLines(ce0,G,L,c);if(rl.length&&!(rl.length===1&&/^まだ決めていない/.test(rl[0]))){var dr=sumEl('details','sumdet');dr.appendChild(sumEl('summary',null,'自分で決めたルール'));ul(dr,rl);el.appendChild(dr);}
- el.querySelectorAll('details').forEach(function(d){if(op.indexOf(d.firstChild.textContent)>=0)d.open=true;if(fs&&d.firstChild.textContent===fs)try{d.firstChild.focus({preventScroll:true});}catch(x){}});
+ el.querySelectorAll('details').forEach(function(d){var dk=sumKey(d.firstChild);if(op.indexOf(dk)>=0)d.open=true;if(fs&&dk===fs)try{d.firstChild.focus({preventScroll:true});}catch(x){}});
  if(!inCheck){var bb=sumEl('div','sumbtn');var b1=sumEl('button','evb','今日はここで終える（帰る前の確認へ）');b1.type='button';b1.addEventListener('click',function(){sumClose();askLeave();});var b2=sumEl('button','evb sumback','元の画面に戻る');b2.type='button';b2.addEventListener('click',sumClose);bb.appendChild(b1);bb.appendChild(b2);el.appendChild(bb);}
 }
 function sumShow(){sumOpenNow=true;sumBuild($('sumbody'),false);$('sumov').hidden=false;$('sumov').scrollTop=0;}
@@ -1316,16 +1316,17 @@ function yameInto(el,emptyText){el.innerHTML='';var anyF=Object.keys(ys.f).some(
 function condInto(el,rt){el.innerHTML='';var b=document.createElement('b');b.textContent='今回確認した特殊条件';el.appendChild(b);var ul=document.createElement('ul'),n=0;
  var lbs=[];function add(t,m){lbs.push(t);var li=document.createElement('li');li.textContent='✓ '+t;m.forEach(function(x){var s=document.createElement('span');s.className='cm';s.textContent=x;li.appendChild(s);});ul.appendChild(li);n++;}
  function specs(ls){return ls.filter(function(l){return l[0]==='spec'}).map(function(l){return l[1]});}
- if(ys.s&&ys.s!=='normal')add(Y.situ[ys.s].label,specs(Y.situ[ys.s].lines));
+ var ckc=el.id==='chkcand';/* 「続けるか迷ったら」では、場面と手がかりは上に出ているので、前から続いている条件だけを出す */
+ if(!ckc&&ys.s&&ys.s!=='normal')add(Y.situ[ys.s].label,specs(Y.situ[ys.s].lines));
  if(ys.c&&ys.c!==ys.s)add('引き続き有効：'+Y.situ[ys.c].label,specs(Y.situ[ys.c].lines));
- Object.keys(Y.flags).forEach(function(k){if(ys.f[k]){add(Y.flags[k].label,specs(Y.flags[k].lines));lbs[lbs.length-1]={lamp:'CZアイコン',sakura:'桜',kaimon:'海門城'}[k]||Y.flags[k].label;}});
+ if(!ckc)Object.keys(Y.flags).forEach(function(k){if(ys.f[k]){add(Y.flags[k].label,specs(Y.flags[k].lines));lbs[lbs.length-1]={lamp:'CZアイコン',sakura:'桜',kaimon:'海門城'}[k]||Y.flags[k].label;}});
  if(!n){var p=document.createElement('p');p.className='cm';p.textContent='特別な条件はまだなし（背景・1G目のアイコンなどを記録するとここに出る）';el.appendChild(p);}else el.appendChild(ul);
  var cd=el.parentNode,ck=!!(cd&&cd.classList&&cd.classList.contains('cdk'));
  if(!ck){var r=document.createElement('div');r.className='cr';r.textContent='設定の候補：'+rt;el.appendChild(r);}
  else{if(ys.f.lamp){var pl=document.createElement('p');pl.className='cm';pl.textContent='前ぶれ（前兆）が来ることと、ボーナスに当たることは別。';el.appendChild(pl);}
   var hz=document.createElement('p');hz.className='cr';hz.textContent='設定について';el.appendChild(hz);var pz=document.createElement('p');pz.className='cm';pz.textContent='ここにある手がかり（背景・ランプなど）は、設定を絞り込む材料には入れていない。設定に関係する演出の記録（おみくじなど）は、「判定結果」で見られる。';el.appendChild(pz);
   var bz=document.createElement('button');bz.type='button';bz.className='evb sub';bz.textContent='判定結果を見る';bz.addEventListener('click',function(){view('res');window.scrollTo(0,0);});el.appendChild(bz);}
- if(ck){var sm=cd.querySelector('summary');if(sm)sm.textContent='記録した手がかり：'+lbs.join('・');cd.hidden=!n;}}
+ if(ck){var sm=cd.querySelector('summary');if(sm)sm.textContent=(ckc?'':'記録した手がかり：')+lbs.join('・');cd.hidden=!n;}}
 // ---- まとめ・自分のやめ時ルール（続ける・やめるはアプリが決めない） ----
 var RKEY='kabaneri-unato-rule-v1',RV={st:['','0','150','300','ceil'],sh:['','ceil','same'],sg:['','ext','no']};
 function loadRule(){var r=jget(RKEY),o={st:'',sh:'',sg:'',k:'',c:'',m:'',g:'',x:''};if(!r||typeof r!=='object')return o;Object.keys(RV).forEach(function(k){if(RV[k].indexOf(r[k])>=0)o[k]=r[k];});['k','c','g'].forEach(function(k){if(typeof r[k]==='string'&&/^\d{1,4}(\.\d)?$/.test(r[k]))o[k]=r[k];});if(typeof r.m==='string')o.m=r.m.slice(0,60);if(r.x==='1'&&o.g!=='')o.x='1';return o;}
@@ -1394,14 +1395,11 @@ function ruleLines(ce,G,L,c){var r=[];
  if(['lamp','sakura','kaimon','rinne'].some(function(f){return ys.f[f];}))r.push(rule.sg==='ext'?'手がかりが出たので、サイトの区切りの目安まで延ばす':rule.sg==='no'?'手がかりが出ても延ばさない':'手がかりが出たときのルールは決めていない');
  if(rule.m)r.push('メモ：'+rule.m);
  return r;}
-var FSHORT={lamp:'1G目のCZアイコンが点いた',sakura:'背景が桜',kaimon:'背景が海門城',rinne:'おみくじで強い結果'};
 // 場面の欄を閉じたら置き場所を決め直す。ボタンが少しでも見えていれば動かさない。動かしたあと、場面の欄の位置がずれていれば画面を戻す（ブラウザが位置を自動で合わせる場合に備える）
 $('sitbox').addEventListener('toggle',function(){if($('sitbox').open||ns.step!=='check')return;setTimeout(function(){var sb=$('sitbox'),cg=document.querySelector('.chkgo');if(!sb||!cg||sb.open||ns.step!=='check')return;var r=cg.getBoundingClientRect(),nb=$('bn').getBoundingClientRect().top;if(r.bottom>0&&r.top<nb)return;var t0=sb.getBoundingClientRect().top;chkPlace();var d=sb.getBoundingClientRect().top-t0;if(d)window.scrollBy(0,d);},60);});
 function sitPlace(){var sb=$('sitbox'),sec=$('ymat2');if(!sb||!sec)return;var sm=sb.querySelector('summary'),now=!!(ys.s||ys.u);
  if(sb.nextElementSibling!==sec)sec.parentNode.insertBefore(sb,sec);
- var fl=Object.keys(FSHORT).filter(function(f){return ys.f[f];}).map(function(f){return FSHORT[f];});
- var lab=ys.u?'前の状況は分からない':ys.s&&Y.situ[ys.s]?Y.situ[ys.s].label:'';if(lab&&fl.length)lab+='・'+fl.join('・');else if(!lab&&fl.length)lab=fl.join('・');
- sm.textContent=now||fl.length?lab+'（直す）':'＋ 今の場面・ゲーム数・手がかりを入れる';
+ sm.textContent=now||['lamp','sakura','kaimon','rinne'].some(function(f){return ys.f[f];})?'場面・ゲーム数・手がかりを直す':'＋ 今の場面・ゲーム数・手がかりを入れる';
  var bl=$('chk-leave'),br=document.querySelector('.step[data-step="check"] [data-next="__cret"]');if(bl&&br){var fromL=ns.cret==='leave';bl.hidden=fromL;br.textContent=fromL?'帰る前の確認に戻る':'元の画面に戻る';br.classList.toggle('main',fromL);}}
 function updMat(){sitPlace();if(typeof qsRender==='function')qsRender();var el=$('ymat');if(!el)return;if(typeof sumBuild==='function'&&typeof SUMD!=='undefined'&&SUMD&&typeof rule==='object'&&rule&&typeof ys==='object'&&ys){var y2=$('ymat2');if(y2)while(y2.firstChild)el.appendChild(y2.firstChild);sumBuild(el,true);if(y2){var cut=el.querySelector('.sumfix, .sumsite, .sumunk, :scope>.sumdet');if(cut){var n=cut;while(n){var nx=n.nextSibling;y2.appendChild(n);n=nx;}}}}yruleInto();}
 // ST後の場面に、打つ前に決めたルールと今日使った額を出す（続ける・やめるはアプリが決めない）
