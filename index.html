@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v156</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v157</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">帰る</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budtop"><button type="button" id="bud-close0">閉じる</button></div><div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -358,7 +358,10 @@ var tt=null;function toast(t,ms){if(armC)armOff();var el=$('toast');el.textConte
 // 「戻る」は開いた画面を閉じるだけなので、戻せる操作に数えない（数えると、2つの画面を行き来してしまう）。途中で記録したときは、その分を残す
 var INFO={pick:1,pre:1,first:1,leave:1};
 function recSig(p){return JSON.stringify([p.h,p.s||null,p.c||null,p.p||0,p.u||0,p.f,p.ct,p.z,p.g,p.x,p.ns.kp||0,p.ns.bu||0,p.ns.unk||0]);}
-function backTidy(from){snap();var now=stack.pop(),sg=recSig(now),i,cut=-1;for(i=stack.length-1;i>=0;i--){var e=stack[i];if(e.rs||recSig(e)!==sg)break;if(e.ns.step===now.ns.step){cut=i;break;}}
+// 「続けるか迷ったら」を閉じたとき：開け閉めは残さず、中で直した分だけを、戻った画面から取り消せる形にして残す
+function chkTidy(){stack.pop();var k=stack.length;while(k>0&&!stack[k-1].rs&&stack[k-1].ns.step==='check')k--;var ed=stack.splice(k),t=stack[k-1];if(t&&!t.rs&&t.ns.step===ns.step){if(ed.length)ed.shift();else stack.pop();}
+ ed.forEach(function(e){var o=e.ns,n=JSON.parse(JSON.stringify(ns));['kp','unk','bu'].forEach(function(x){if(o[x]===undefined)delete n[x];else n[x]=o[x];});e.ns=n;stack.push(e);});}
+function backTidy(from){if(from==='check'){chkTidy();return;}snap();var now=stack.pop(),sg=recSig(now),i,cut=-1;for(i=stack.length-1;i>=0;i--){var e=stack[i];if(e.rs||recSig(e)!==sg)break;if(e.ns.step===now.ns.step){cut=i;break;}}
  if(cut>=0)stack.length=cut;else if(INFO[from])while(stack.length){var t=stack[stack.length-1];if(t.rs||!INFO[t.ns.step]||recSig(t)!==sg)break;stack.pop();}}
 var HOME={after0:1,after1:1,after30:1,cyc1:1,cyc2:1,short:1,normal:1};
 function goStep(nx,then){var t0=ns.then,rt=nx==='__ret';
@@ -431,10 +434,12 @@ document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click
 });});
 // 戻る・取り消すの書き方：画面が戻るだけなら「戻る」、記録が消えるなら「記録を1つ取り消す」、新しく始める前に戻るなら「前の記録に戻す」
 function undoKind(){if(!stack.length)return hist.some(function(h){return D[h]||isFlow(h);})?'rec':'';var p=stack[stack.length-1],on=function(o){return Object.keys(o||{}).filter(function(k){return o[k];});};
- if(p.rs){var z=p.z||{};return p.h.length||on(p.f).length||p.p||on(p.ct).length||(z.m||[]).length||(z.i||[]).length||(p.g!=null&&p.g!=='')?'rs':'nav';}
- if(hist.length>p.h.length||(ys.p||0)>(p.p||0)||on(ys.f).some(function(k){return !p.f[k];})||p.ns.step===ns.step)return 'rec';return 'nav';}
+ if(p.rs){var z=p.z||{};return p.h.length||p.s||p.c||p.u||(p.after&&p.after!==machSig())||on(p.f).length||p.p||on(p.ct).length||(z.m||[]).length||(z.i||[]).length||(p.g!=null&&p.g!=='')?'rs':'nav';}
+ if(hist.length>p.h.length||(ys.p||0)>(p.p||0)||on(ys.f).some(function(k){return !p.f[k];})||(ys.s&&ys.s!==p.s)||(ys.c&&ys.c!==p.c)||(ys.u&&!p.u)||p.ns.step===ns.step)return 'rec';return 'nav';}
+// 取り消す記録の名前（場面・手がかり・周期）
+function undoWhat(){var p=stack[stack.length-1];if(!p||p.rs)return '';var N={lamp:'CZアイコン',sakura:'背景の桜',kaimon:'背景の海門城',rinne:'おみくじで強い結果'},f=Object.keys(N).filter(function(k){return ys.f[k]&&!p.f[k];})[0];return f?N[f]:(ys.p||0)>(p.p||0)?ys.p+'周期目':ys.s&&ys.s!==p.s&&Y.situ[ys.s]?Y.situ[ys.s].label:ys.u&&!p.u?'前の状況は分からない':'';}
 function rsNote(){return undoKind()==='rs'?'（「前の記録に戻す」で戻せる）':'';}
-function undoLabel(){var k=undoKind(),t={nav:'← 戻る',rs:'↶ 前の記録に戻す'}[k]||'↶ 記録を1つ取り消す';$('undo2').textContent=t;$('undo').textContent=k==='nav'?'← 前の場面に戻る':t;/* 判定結果の画面では、画面の移動と間違えない書き方にする */}
+function undoLabel(){var k=undoKind(),t={nav:'← 戻る',rs:'↶ 前の記録に戻す'}[k]||'↶ 記録を1つ取り消す';$('undo2').textContent=t;$('undo').textContent=k==='nav'?'← 前の場面に戻る':t;$('undo').hidden=!k;/* 判定結果の画面では、画面の移動と間違えない書き方にする */}
 // 戻る・取り消す：何を戻したかを言葉で出す。戻せるものがなければそう言う
 // 入れたゲーム数を「未確認」にする（ボーナスの種類を選んだ・連チャンに入った・連チャンが終わったとき）
 function gOld(){if(rule.g!==''&&rule.x!=='1'){rule.x='1';saveRule();}}
@@ -442,11 +447,11 @@ function gOld(){if(rule.g!==''&&rule.x!=='1'){rule.x='1';saveRule();}}
 function hitClr(keep){ns.kp=keep&&ys.p?ys.p:0;ys.p=0;ys.pn=0;gOld();}
 function phOf(st){if(st==='check')return '続けるか迷ったら';if(st==='leave')return '帰る前の確認';var e=STEPS[st]&&STEPS[st].querySelector('.ph');if(e)return e.textContent;var N={start:'最初の画面',pick:'台選びガイド'};if(N[st])return N[st];var h=STEPS[st]&&STEPS[st].querySelector('h2');return h?h.textContent:st;}
 var undoArm=0,undoT=null;
-function undo(){var uk=undoKind(),oh=hist.slice(),ost=ns.step,did=false,gone=null;
- if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g,p.x))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;save();persist();}))return;}else if(rule.x==='1'&&p.x!=='1'&&p.g===rule.g){rule.x='';saveRule();}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;did=true;if(hist.length<oh.length)gone=oh[oh.length-1];}
+function undo(){var uk=undoKind(),uw=undoWhat(),pk=null,oh=hist.slice(),ost=ns.step,did=false,gone=null;
+ if(stack.length){var p=stack[stack.length-1];if(p.rs){var usig=machSig()+'|'+hist.join(',')+'|'+JSON.stringify(ns);if(p.after&&p.after!==machSig()&&undoArm!==usig){undoArm=usig;clearTimeout(undoT);undoT=setTimeout(function(){undoArm=0;},4000);toast('前の台に戻すと、いまの台で入れたCZのチャンス目・ゲーム数・初当たりも前の台の値に戻る。よければもう一度押してね');return;}undoArm=0;if(!tx(function(){if(!machPut(p.ct||{},p.z||{m:[],i:[]},p.g!=null?p.g:rule.g,p.x))txBad=true;hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;save();persist();}))return;}else if(rule.x==='1'&&p.x!=='1'&&p.g===rule.g){rule.x='';saveRule();}stack.pop();hist=p.h;ns=p.ns;ys.s=p.s;ys.c=p.c||null;ys.f=p.f;ys.p=p.p||0;ys.u=p.u||0;ys.pn=p.pn||0;did=true;pk=p.pk;if(hist.length<oh.length)gone=oh[oh.length-1];}
  else{for(var i=hist.length-1;i>=0;i--){if(D[hist[i]]||isFlow(hist[i])){gone=hist[i];hist.splice(i,1);did=true;break;}}}
  if(!did){toast('戻せるものはない（まだ何も押していない）');return;}
- save();persist();render();var m=[];if(gone&&D[gone])m.push('「'+(D[gone].ev||D[gone].label)+'」の記録を取り消した');else if(gone&&isFlow(gone))m.push('「'+FLOW[flowP(gone).k]+'」の記録を取り消した');else if(uk==='rs')m.push('前の記録に戻した');else if(uk==='rec')m.push('記録を1つ取り消した');if(ns.step!==ost)m.push('「'+phOf(ns.step)+'」に戻った');
+ if(pk&&!pkAny())pkPut(pk);save();persist();render();var m=[];if(gone&&D[gone])m.push('「'+(D[gone].ev||D[gone].label)+'」の記録を取り消した');else if(gone&&isFlow(gone))m.push('「'+FLOW[flowP(gone).k]+'」の記録を取り消した');else if(uk==='rs')m.push('前の記録に戻した');else if(uk==='rec')m.push(uw?'「'+uw+'」の記録を取り消した':'記録を1つ取り消した');if(ns.step!==ost)m.push('「'+phOf(ns.step)+'」に戻った');
  toast(m.length?m.join('。'):'ひとつ前の状態に戻した');if(ns.step==='stend')stepScroll();
 }
 $('pk-home').addEventListener('click',function(){var b=document.querySelector('.pkback [data-next]');if(b)b.click();});$('undo').addEventListener('click',undo);$('undo2').addEventListener('click',undo);
@@ -476,7 +481,7 @@ $('wipe-go').addEventListener('click',function(){var b=this;if(!b.dataset.arm){b
  else if(!sent)alert('記録は消したけど、ほかに開いている画面（タブ）に知らせられなかった。ほかの画面は閉じてから開き直してね');
  try{Storage.prototype.setItem=function(){};}catch(e){}
  location.reload();});
-$('reset').addEventListener('click',function(){var b=this;if(b.dataset.arm){b.textContent='リセット';delete b.dataset.arm;if(!machNew({},{m:[],i:[]},'',function(){hist=[];ns={step:'start',ret:'normal',bret:'normal',then:null};ys={s:null,f:{},c:null};save();persist();}))return;render();b.textContent='リセット';delete b.dataset.arm;view('nav');toast('全部消した'+rsNote());}else{b.dataset.arm=1;b.textContent='もう一度押すと全部消える';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent='リセット';}},3000);}});
+$('reset').addEventListener('click',function(){var b=this;if(b.dataset.arm){b.textContent='リセット';delete b.dataset.arm;if(!machNew({},{m:[],i:[]},'',function(){hist=[];ns={step:'start',ret:'normal',bret:'normal',then:null};ys={s:null,f:{},c:null};save();persist();}))return;render();b.textContent='リセット';delete b.dataset.arm;view('nav');toast('この台の記録をリセットした。収支の記録は残っている'+rsNote());}else{b.dataset.arm=1;b.textContent='もう一度押すと全部消える';setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent='リセット';}},3000);}});
 document.querySelectorAll('.sit').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.s==='unknown'){snap();var wu=ys.u;ys.u=wu&&!ns.unk?0:1;if(ys.u){if(!wu){ys.s=null;ys.c=null;ys.p=0;ys.pn=0;}ns.kp=0;ns.unk=0;}/* 確認中に選んだ場面は、選択済みでも外さずに優先する */persist();render();var sb0=$('sitbox');if(ys.u&&sb0&&ns.step==='check')sb0.open=false;return;}snap();ys.u=0;var t=(ys.s===b.dataset.s&&!ns.unk&&!(ys.s==='shunjo'&&ns.kp))?null:b.dataset.s;/* 引き継ぐ記録の控えがあれば、選択済みの駿城を押しても外さずに引き継ぐ */if(t&&ns.unk){ns.unk=0;}var kp=!ys.s&&t?[ys.p||0,ys.pn||0]:null;/* 未選択から選んだときは周期の記録を残す */if(t==='shunjo'){var kf=ys.s===t?ys.f:null;setSitu(t);if(kf)ys.f=kf;/* 場面が変わらないなら、付けた印は残す */}else{if(t!==ys.s&&!kp){ys.p=0;ys.pn=0;}if(t)ns.kp=0;ys.s=t;if(CEIL[t])ys.c=t;else if(t==='normal')ys.c=null;}persist();render();var sb=$('sitbox');if(t&&sb&&ns.step==='check')sb.open=false;});});
 document.querySelectorAll('[data-f]').forEach(function(c){c.addEventListener('change',function(){snap();if(c.checked)ys.f[c.dataset.f]=true;else delete ys.f[c.dataset.f];persist();render();});});
 
@@ -598,7 +603,7 @@ function sumBuild(el,inCheck){var op=[].map.call(el.querySelectorAll('details[op
  if((ys.p||0)>=1)tl.push((ys.p>=2?'2周期目':'1周期目')+(ys.s==='shunjo'?'を過ぎた、と記録してある（周期はボーナスの前から引き継ぐ）':'まで当たらずに過ぎた、と記録してある'));
  tl.push(G!=null?'今のゲーム数 '+G+'G':(rule.x==='1'&&G0!=null?'今のゲーム数は未確認（前に入れた'+G0+'Gのあと、ボーナスや連チャンがあった）':'今のゲーム数は未確認'+(inCheck?'（この下の場面の欄で入れられる）':'')));
  if(ys.s)sumCeil(G).forEach(function(t){tl.push(t);});else if(ys.u)tl.push('前の状況が分からないので、天井までの正確な残りは分からない');
- var rt=rangeOf(calc().allow,known().length>0);tl.push(known().length?'設定：'+rt+'（記録した演出から）':'設定：絞り込める記録はまだない'+(fl.length?'（下の手がかりは、設定の絞り込みには使っていない）':''));fl.forEach(function(f){tl.push('見えた手がかり：'+Y.flags[f].label);});ul(s2,tl);
+ var rt=rangeOf(calc().allow,known().length>0);var kn=known().length>0,nu=fl.length?'下の手がかりは、設定の絞り込みには使っていない':'';tl.push(kn?'設定：'+rt+'（記録した演出から'+(nu?'。'+nu:'')+'）':'設定：絞り込める記録はまだない'+(nu?'（'+nu+'）':''));fl.forEach(function(f){tl.push('見えた手がかり：'+Y.flags[f].label);});ul(s2,tl);
  var shortU=!!ys.u&&!ys.s&&!fl.length&&!known().length&&!(ys.p>0);if(shortU){var tl2=['途中から座ったので、前の状況は分からない'];if(G!=null)tl2.push('今のゲーム数 '+G+'G');tl2.push('天井までの正確な残りは分からない');s2.removeChild(s2.lastChild);ul(s2,tl2);}
  var s5u=sumEl('ul'),s5=null;if(!shortU){if(inCheck){s5=sumEl('section','sumsec sumunk');s5.appendChild(sumEl('h3',null,'❔ まだ分からないこと'));s5.appendChild(s5u);}else{s2.appendChild(sumEl('p','sumk','まだ分からないこと'));s2.appendChild(s5u);}}
  // 4 攻略サイトの考え方
@@ -661,7 +666,9 @@ function readPick(lite){var m={name:pv('pk-name').trim().slice(0,12),cyc:pv('pk-
 document.querySelectorAll('.pk-sit').forEach(function(b){b.addEventListener('click',function(){var m=readPick();if(!m)return;
  /* 前の日の答えが残っているときは、まとめを開いて、それを使うかどうかを選んでもらう */var a0=pkAt();if(a0!==today()){if(pkq!==6){pkFrom=pkq;pkShow(6);}pkAskOff();$('pk-sit').hidden=true;oldFit($('pk-sit'),oldAsk(a0,m,pkSitGo));return;}
  sitArm(b,function(){pkSitGo(m);});});});
-function pkSitGo(m){['pk-name','pk-g','pk-tot','pk-hit','pk-cyc','pk-film','pk-bg'].forEach(function(i){$(i).value='';});pkShow(0,true);sitAt(m);}
+function pkSitGo(m){var k={v:PKF.map(function(i){return $(i).value;}),d:JSON.parse(JSON.stringify(pkD)),q:pkq},t0=stack[stack.length-1];PKF.forEach(function(i){$(i).value='';});pkShow(0,true);sitAt(m);var t=stack[stack.length-1];if(t&&t!==t0&&t.rs)t.pk=k;else pkPut(k);/* 始められなかったときは、答えを消さない */}
+// 台選びの答えを入れ直す（座った直後に戻ったとき）
+function pkPut(k){PKF.forEach(function(i,n){$(i).value=k.v[n];});pkD=k.d;pkShow(k.q,true);}
 // 台を始める「もう一度押す」の確認。待っているのはいつも1つだけで、4秒たつか、ほかの確認・ほかの画面へ移ると解ける
 var sitOff=null;function sitDisarm(){if(sitOff)sitOff();}
 function sitArm(b,go,tx){var on=!!b.dataset.arm;sitDisarm();if(hasRecord()&&!on){var bt=b.textContent,t=setTimeout(sitDisarm,4000);sitOff=function(){clearTimeout(t);sitOff=null;delete b.dataset.arm;b.textContent=bt;};b.dataset.arm=1;b.textContent=tx||'もう一度押すと、前の台の記録を終えてこの台で始める';return;}go();}
