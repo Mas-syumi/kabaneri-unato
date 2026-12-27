@@ -166,7 +166,7 @@ html.dark body{color-scheme:dark}body{color-scheme:light}details.mkd{border:1px 
 .lv.qcard{border-left:2px solid var(--c4)}.lvs .lv:not(.qcard){border-left-color:var(--c52)}.stq .ask{margin:4px 0 4px}.stq .ask small{font-weight:normal;font-size:12px}.stq .grid{gap:4px}.stq .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.stq .card{padding:3px 2px;gap:0}.stq .card svg{width:36px;height:36px}.stq .card .lbl{font-size:13px;line-height:1.25}.stq .card .mean,.stq .card .tier{display:none}.stq [data-id="tr_ag"] svg path:first-child{stroke:#5b6670;stroke-width:2}.pkgo{margin-top:6px}.pkseen{margin:2px 0 6px;font-size:15px}.pkseen span{white-space:nowrap}#pk-sum2 h4{margin:10px 0 4px}.stq .evs{margin-top:4px}
 .lprof{border:1px solid var(--c52);background:var(--c53);border-radius:12px;padding:10px 12px;margin:12px 0}.lprof p{margin:4px 0}.lprof .lpv{font-size:26px;font-weight:700;margin:2px 0}.lprof.lpest .lpv{font-size:20px}.mtd{margin:10px 12px 0}.mtd .evb{margin-top:8px}.mfold{margin:12px 0}.mfold>summary{font-weight:700}#shopsbox{margin:12px}.lprof .lpsep{border-top:1px dashed var(--c52);margin:10px 0}.lxfold:not(.hx)>summary{display:none}.lxfold>summary{cursor:pointer;margin:4px 0;color:var(--c50);min-height:44px;padding:11px 0;box-sizing:border-box;font-size:15px;font-weight:700}#lx-out{font-weight:700}
 </style></head><body>
-<header><h1>海門決戦 実戦ナビ <small>v154</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
+<header><h1>海門決戦 実戦ナビ <small>v155</small></h1><div class="thm" role="group" aria-label="画面の色"><button type="button" data-t="light">明るい</button><button type="button" data-t="dark">暗い</button></div></header>
 <div id="budget"><button type="button" id="leavebtn">帰る</button><details id="bud-set"><summary id="bud-sum">今日の利用状況（上限を決めるならここ）</summary>
 <div class="budtop"><button type="button" id="bud-close0">閉じる</button></div><div class="budf"><span class="pkg">1 お金（いちばん大事）</span><p class="hint">上限を入れると、届いたときや超えたときに画面の上で知らせる。使った額はあとで「＋1,000円」でも足せる。</p>
 <span id="qsform"></span><label id="bud-limlab" hidden>今日の予算（円）<input id="bud-lim" type="number" inputmode="numeric" min="0" step="1000" placeholder="決めなければ空欄"></label>
@@ -355,6 +355,11 @@ document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('c
 var tt=null;function toast(t,ms){if(armC)armOff();var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on');},ms||Math.min(6000,1600+Math.max(0,String(t).length-15)*80));}
 
 // ---- 進行 ----
+// 「戻る」は開いた画面を閉じるだけなので、「1つ戻す」に数えない（数えると、戻る→1つ戻す→戻る…と行き来してしまう）。途中で記録したときは、その分を残す
+var INFO={pick:1,pre:1,first:1,leave:1};
+function recSig(p){return JSON.stringify([p.h,p.s||null,p.c||null,p.p||0,p.u||0,p.f,p.ct,p.z,p.g,p.x,p.ns.kp||0,p.ns.bu||0,p.ns.unk||0]);}
+function backTidy(from){snap();var now=stack.pop(),sg=recSig(now),i,cut=-1;for(i=stack.length-1;i>=0;i--){var e=stack[i];if(e.rs||recSig(e)!==sg)break;if(e.ns.step===now.ns.step){cut=i;break;}}
+ if(cut>=0)stack.length=cut;else if(INFO[from])while(stack.length){var t=stack[stack.length-1];if(t.rs||!INFO[t.ns.step]||recSig(t)!==sg)break;stack.pop();}}
 var HOME={after0:1,after1:1,after30:1,cyc1:1,cyc2:1,short:1,normal:1};
 function goStep(nx,then){var t0=ns.then,rt=nx==='__ret';
  if(nx==='__ret'){if(ns.step==='leave'&&ns.lret&&STEPS[ns.lret]&&ns.lret!=='leave'&&ns.lret!=='check'){nx=ns.lret;ns.then=STEPS[ns.lthen]?ns.lthen:null;delete ns.lret;delete ns.lthen;ns.step=nx;return;}nx=ns.then||ns.ret;}else if(nx==='__cret'){nx=STEPS[ns.cret]&&ns.cret!=='check'?ns.cret:'normal';if(nx!=='normal'){ns.then=ns.cthen||null;if(nx!=='leave')ns.ret=STEPS[ns.cr]&&ns.cr!=='check'&&ns.cr!=='leave'?ns.cr:'normal';else if(STEPS[ns.cr]&&ns.cr!=='check')ns.ret=ns.cr;ns.step=nx;return;}}else if(nx==='__bret')nx=(ns.bret==='st')?'st':'normal';else if(nx==='__home')nx=HOME[ns.bret]?ns.bret:'normal';else if(nx==='__bpret')nx=STEPS[ns.bret]&&!STEPS[ns.bret].dataset.auto?ns.bret:'normal';
@@ -408,7 +413,7 @@ document.querySelectorAll('.evb:not(.newg):not(.act)').forEach(function(b){b.add
  if(b.dataset.pass){ys.p=+b.dataset.pass;}
  // 2周期目が終わった知らせ：記録した直後は大きく、次の出来事のあとは小さく、ボーナスで消す
  if((ns.step==='bpick'&&/^b/.test(flowOf('bpick',b.dataset.next)||''))||(b.dataset.next==='st'&&ns.step!=='st'))hitClr(ns.step==='bpick'&&b.dataset.next!=='st');/* ボーナスの種類を選んだ・連チャンに入ったら、当たる前の周期の記録を消す */else if(b.dataset.pass==='2')ys.pn=1;else if(ys.pn===1)ys.pn=2;
- if(b.dataset.next){goStep(b.dataset.next,b.dataset.then);}
+ var fr=ns.step;if(b.dataset.next){goStep(b.dataset.next,b.dataset.then);if(b.dataset.next==='__ret'||b.dataset.next==='__cret')backTidy(fr);}
  persist();render();
  var hp=b.closest('details.help');if(hp)hp.open=false;
  if(b.dataset.view){view(b.dataset.view);if(b.dataset.view==='nav')stepScroll();}else{stepScroll();}
